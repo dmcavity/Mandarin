@@ -3268,7 +3268,7 @@ document.addEventListener("visibilitychange",()=>{
 /* Every user-tunable lives here so new options only need a DEFAULTS entry and
    a row in the settings spec below. shuffle/mode/voice keep their own live
    globals (used all over) and are folded in whenever settings are saved. */
-const APP_VERSION="1.34";
+const APP_VERSION="1.35";
 const DEFAULTS={
   shuffle:true,
   mode:"reading",
@@ -3276,6 +3276,7 @@ const DEFAULTS={
   dayCap:100,                   // today's review: at most this many words a day, per mode
   extraWords:30,                // ...of which up to this many extras when fewer are due
   growth:1.5,                   // each recall multiplies a word's interval by this
+  newDaily:1,                   // a newly Solid word is checked on this many days in a row before its gap grows
   listSort:"added",             // how the list editor was last ordered
   lastList:null,                // the list a shared word was last added to
   maxGap:50,                    // never let a Solid word go longer than this without a review (0 = off)
@@ -3297,6 +3298,7 @@ function applySettings(o){
   SET.dayCap=(typeof o.dayCap==="number"&&o.dayCap>=10&&o.dayCap<=500)?Math.round(o.dayCap):d.dayCap;
   SET.extraWords=(typeof o.extraWords==="number"&&o.extraWords>=0&&o.extraWords<=200)?Math.round(o.extraWords):d.extraWords;
   SET.growth=(typeof o.growth==="number"&&o.growth>=1.1&&o.growth<=3)?Math.round(o.growth*100)/100:d.growth;
+  SET.newDaily=(typeof o.newDaily==="number"&&o.newDaily>=1&&o.newDaily<=7)?Math.round(o.newDaily):d.newDaily;
   SET.maxGap=(typeof o.maxGap==="number"&&o.maxGap>=0&&o.maxGap<=365)?Math.round(o.maxGap):d.maxGap;
   SET.gradDays=Array.isArray(o.gradDays)
     ? o.gradDays.filter(n=>typeof n==="number"&&n>0&&n<=365).map(n=>Math.round(n)).sort((a,b)=>a-b).slice(0,8)
@@ -3574,6 +3576,12 @@ function isDue(hz,md,now){return gapDays(hz,md,now)>=needDays(hz,md);}
    it is recalled past the longest recall it had (a success that raises its
    longest recall after its last demotion clears it). */
 const TROUBLE_DAYS=42,TROUBLE_N=3;
+/* daily checks still to go for a word newly Solid, before its gap starts to grow */
+function rfresh(md){
+  store.fresh=store.fresh||{reading:{},writing:{}};
+  store.fresh.reading=store.fresh.reading||{};store.fresh.writing=store.fresh.writing||{};
+  return store.fresh[md];
+}
 function rtclr(md){
   store.tclr=store.tclr||{reading:{},writing:{}};
   store.tclr.reading=store.tclr.reading||{};store.tclr.writing=store.tclr.writing||{};
@@ -4215,18 +4223,6 @@ function solidWords(md){
   return Object.keys(R).filter(hz=>R[hz]==="s"&&wordEntry(hz));
 }
 function durability(md){return chartRows(md,"dur");}
-/* the trouble words on their own, reviewed like any other deck */
-function startTroubleReview(md){
-  let words=troubleWords(md).slice();
-  if(!words.length)return;
-  navStack=[];
-  leaveStatsForReview();
-  level=0;deckName="Trouble words";mode=md;reviewing="tw";
-  if(shuffleOn)words=[...words].sort(()=>Math.random()-0.5);
-  deck=words.map(hz=>wordEntry(hz)).filter(Boolean);
-  idx=0;sess={s:0,t:0,n:0};given=[];snap=[];rep=[];repN={};repQ=[];repCount=0;
-  show("scr-card");renderCard();renderReturnBar();
-}
 /* ---- the Progress charts: one bar per level, split into bands ----
    Each chart says which words it covers and which band a word falls in; the
    bars, legend, tap-a-segment count and "Review these" button are shared. */
@@ -4252,6 +4248,21 @@ const CNT_BANDS=[
   {label:"21+",    col:"#22305A"}
 ];
 function cntBand(n){return n<=1?0:n<=3?1:n<=6?2:n<=10?3:n<=20?4:5;}
+/* times a Solid word was forgotten (demoted to Tentative or Not learned) */
+const DEM_BANDS=[
+  {label:"Never",    col:"#EFE3DC"},
+  {label:"Once",     col:"#F2B8A6"},
+  {label:"Twice",    col:"#E07F66"},
+  {label:"3 times",  col:"#C24A33"},
+  {label:"4 times",  col:"#8F2A1C"},
+  {label:"5+ times", col:"#5A160D"}
+];
+function demBand(n){return Math.min(5,n||0);}
+/* every word that has been Solid at some point, whatever its rating now */
+function everSolidWords(md){
+  const R=rmap(md),DM=rdemote(md),SR=rsolid(md);
+  return Object.keys(R).filter(hz=>(R[hz]==="s"||(DM[hz]&&DM[hz].length)||SR[hz]!==undefined)&&wordEntry(hz));
+}
 /* every word rated in this mode, whatever the rating */
 function studiedWords(md){
   const R=rmap(md);
@@ -4263,7 +4274,9 @@ const CHARTS={
   ago:{bands:AGO_BANDS,words:studiedWords,ctx:"l",
        bandOf:md=>{const RL=rlast(md),now=Date.now();return hz=>agoBand(RL[hz]?calDays(RL[hz],now):null);}},
   cnt:{bands:CNT_BANDS,words:studiedWords,ctx:"c",
-       bandOf:md=>{const RC=rcount(md);return hz=>cntBand(RC[hz]||0);}}
+       bandOf:md=>{const RC=rcount(md);return hz=>cntBand(RC[hz]||0);}},
+  dem:{bands:DEM_BANDS,words:everSolidWords,ctx:"f",
+       bandOf:md=>{const DM=rdemote(md);return hz=>demBand(DM[hz]?DM[hz].length:0);}}
 };
 function chartRows(md,key){
   const C=CHARTS[key],band=C.bandOf(md);
@@ -4282,7 +4295,7 @@ function startChartReview(md,key,lv,b){
   const cards=chartWords(md,key,lv,b).map(hz=>wordEntry(hz)).filter(Boolean);
   if(!cards.length)return;
   navStack=[];
-  const what=key==="ago"?"last reviewed "+C.bands[b].label.toLowerCase().replace(/^no date$/,"– no date"):key==="cnt"?C.bands[b].label+" reviews":C.bands[b].label;
+  const what=key==="ago"?"last reviewed "+C.bands[b].label.toLowerCase().replace(/^no date$/,"– no date"):key==="cnt"?C.bands[b].label+" reviews":key==="dem"?(b?"forgotten "+C.bands[b].label.toLowerCase():"never forgotten"):C.bands[b].label;
   leaveStatsForReview();
   level=0;deckName=levelName(lv)+" · "+what;mode=md;reviewing=C.ctx;
   let cs=cards;
@@ -4297,7 +4310,7 @@ function chartBody(md,key,rows,esc){
   const swatch=i=>B[i].col?`background:${B[i].col}`:"";
   const segCls=i=>"dseg"+(B[i].col?"":" dur-untested");
   const used=LEVEL_ROWS.filter(lv=>rows[lv].some(Boolean));
-  const unit=key==="cnt"?" reviews":"";
+  const unit=key==="cnt"?" reviews":key==="dem"?" forgotten":"";
   const bars=used.map(lv=>{
     const r=rows[lv],n=r.reduce((a,b)=>a+b,0);
     const segs=r.map((c,i)=>c?`<button class="${segCls(i)}" style="flex:${c};${swatch(i)}" data-chart="${key}" data-lv="${lv}" data-band="${i}" data-n="${c}" data-tip="${esc(levelName(lv))} · ${esc(B[i].label)}${unit} · ${c} word${c===1?"":"s"} (${Math.round(100*c/n)}%)" aria-label="${esc(levelName(lv))}, ${esc(B[i].label)}${unit}: ${c}"></button>`:"").join("");
@@ -4338,14 +4351,10 @@ function renderStats(){
   const nSolid=tot.reduce((a,b)=>a+b,0);
   const week=tot.slice(3).reduce((a,b)=>a+b,0);
   const tested=nSolid-tot[0];
-  const trouble=troubleWords(md),DMt=rdemote(md);
-  const troubleRows=trouble.map(hz=>{
-    const e=wordEntry(hz)||[hz,"",""];
-    const dm=DMt[hz]||[],ago=dm.length?calDays(dm[dm.length-1]):0;
-    return `<div class="risk-row"><span class="h">${esc(hz)}</span>
-      <span class="m"><b>${esc(e[1])}</b> ${esc(e[2])}</span>
-      <span class="d">demoted ${dm.length}×<i>last ${ago?ago+" d ago":"today"}</i></span></div>`;
-  }).join("");
+  /* times forgotten */
+  const demRows=chartRows(md,"dem");
+  const demTot=DEM_BANDS.map((_,i)=>LEVEL_ROWS.reduce((a,lv)=>a+demRows[lv][i],0));
+  const demOnce=demTot.slice(1).reduce((a,b)=>a+b,0),dem3=demTot.slice(3).reduce((a,b)=>a+b,0);
   /* time since last review */
   const agoRows=chartRows(md,"ago");
   const agoTot=AGO_BANDS.map((_,i)=>LEVEL_ROWS.reduce((a,lv)=>a+agoRows[lv][i],0));
@@ -4364,15 +4373,6 @@ function renderStats(){
       <button data-md="writing" class="${md==="writing"?"on":""}">写 Writing</button>
     </div>
     ${statsDone?`<div class="st-done" id="st-done">${esc(statsDone)}</div>`:""}
-    <div class="st-card">
-      <h3>Trouble words</h3>
-      <div class="st-hero"><b>${trouble.length}</b><span>word${trouble.length===1?"":"s"} demoted three times<br>within six weeks</span></div>
-      ${trouble.length?`<button class="risk-go" id="risk-go">${trouble.length===1?"Review this word":"Review these "+trouble.length+" words"}</button>
-        <details class="risk-fold" id="risk-fold"${riskOpen?" open":""}><summary><span>${trouble.length===1?"Show the word":"Show the "+trouble.length+" words"}</span><i class="chev" aria-hidden="true"></i></summary>
-          <div class="risk-list">${troubleRows}</div>
-        </details>`:""}
-      <div class="set-note">A word leaves this list once it is recalled after a longer gap than it had ever managed. In today's review, trouble words come up with the other words that are due, and similar words that are also due (alike in sound, sound component, character or meaning, or marked as mixed up) are placed close to them.</div>
-    </div>
     <div class="st-card">
       <h3>How long your words are remembered</h3>
       <div class="st-pair">
@@ -4399,6 +4399,15 @@ function renderStats(){
       </div>
       ${chartBody(md,"cnt",cntRows,esc)}
       <div class="set-note">Every word you have rated in ${mdName}. Each pass through a word counts once; a new word coming back a few cards later in the same pass is not counted again.</div>
+    </div>
+    <div class="st-card">
+      <h3>Times forgotten</h3>
+      <div class="st-pair">
+        <b>${demOnce}</b><span>word${demOnce===1?"":"s"} forgotten at least once</span>
+        <b>${dem3}</b><span>forgotten 3 times or more</span>
+      </div>
+      ${chartBody(md,"dem",demRows,esc)}
+      <div class="set-note">Every word that has been Solid in ${mdName}, whatever its rating now, by how many times it was forgotten after being marked Solid (rated Tentative or Not learned), counted from when the app began recording this. Today's review already brings forgotten words back sooner; this is for going over them on purpose.</div>
     </div>`;
   body.querySelectorAll("#st-seg button").forEach(b=>b.onclick=()=>{statsMode=b.dataset.md;renderStats();});
   body.querySelectorAll(".dur-bar .dseg").forEach(b=>b.onclick=()=>{
@@ -4413,8 +4422,6 @@ function renderStats(){
     go.style.display="block";
     go.onclick=()=>startChartReview(md,key,+b.dataset.lv,+b.dataset.band);
   });
-  const go=$("#risk-go");if(go)go.onclick=()=>startTroubleReview(md);
-  const fold=$("#risk-fold");if(fold)fold.ontoggle=()=>{riskOpen=fold.open;};
   /* put back the segments that were selected before a review */
   Object.keys(statsSel).forEach(key=>{
     const v=statsSel[key];if(!v||v.md!==md)return;
@@ -4464,15 +4471,6 @@ function renderHome(){
       <div class="big"><b>✓</b><span>review complete</span></div>
       <div class="from">Tomorrow’s words are chosen at midnight.</div>${laterLine}`;
     wrap.appendChild(t);
-  }
-
-  const trN=troubleWords(homeMode).length;
-  if(trN){
-    const r=document.createElement("button");
-    r.className="risk-link";r.id="risk-link";
-    r.innerHTML=`<span><b>${trN}</b> trouble word${trN===1?"":"s"}</span><span class="chev">›</span>`;
-    r.onclick=openStats;
-    wrap.appendChild(r);
   }
 
   const section=title=>{const e=document.createElement("div");e.className="sec";e.textContent=title;wrap.appendChild(e);};
@@ -4694,7 +4692,7 @@ function wipeProgress(deckId){
   if(!dk)return;
   if(store.stats)delete store.stats[dk.id];
   const hzs=dk.words.map(v=>v[0]);
-  ["ratings","reviews","lastrev","grad","streak","lapses","best","prior","solidrev","demotions","ivl","tclr","conf"].forEach(k=>{
+  ["ratings","reviews","lastrev","grad","streak","lapses","best","prior","solidrev","demotions","ivl","tclr","conf","fresh"].forEach(k=>{
     if(!store[k])return;
     ["reading","writing"].forEach(md=>{const m=store[k][md];if(m)hzs.forEach(hz=>delete m[hz]);});
   });
@@ -5523,7 +5521,7 @@ function settingsSpec(){
       {type:"toggle",t:"Show review history on cards",s:"The “3 reviews · 5d ago” note on the front of each card",
        get:()=>SET.showStats,set:v=>{SET.showStats=v;saveSettings();}}
     ]},
-    {title:"Daily review",daily:true,note:"Each Solid word comes back when its interval is up. Recalling it stretches the interval by the growth factor; forgetting it halves the interval. A newly learned word starts at 1 day: 1, 2, 3, 5, 8, 12 days and so on. Words demoted three times within six weeks become trouble words, listed under Progress. They come up with the rest of the day's words, and similar words that are also due are placed close to them.",
+    {title:"Daily review",daily:true,note:"Each Solid word comes back when its interval is up. Recalling it stretches the interval by the growth factor; forgetting it halves the interval. A newly learned word starts at 1 day: 1, 2, 3, 5, 8, 12 days and so on. Gaps are whole days, rounded up, so even a small growth factor moves on a day at a time (×1.2: 1, 2, 3, 4, 5, 6, 8, 10, 12, 15…). Reviewing a word before it is due moves its interval part of the way. A word forgotten three times within six weeks is kept close to similar words (alike in sound, sound component, character or meaning) that are also in the day's review.",
      rows:[
       {type:"stepper",t:"Words a day",s:"The most today’s review offers, in each mode",min:20,max:300,step:10,
        get:()=>SET.dayCap,set:v=>{SET.dayCap=v;saveSettings();markDailyChanged("Daily review");}},
@@ -5533,6 +5531,10 @@ function settingsSpec(){
        val:()=>"×"+SET.growth,
        opts:[1.2,1.3,1.5,1.75,2,2.5].map(g=>({v:g,label:"×"+g+(g===1.5?" (default)":"")})),
        get:()=>SET.growth,set:v=>{SET.growth=v;saveSettings();markDailyChanged("Daily review");}},
+      {type:"choice",t:"Daily checks for new words",s:"A word newly marked Solid is reviewed on this many days in a row before its gap starts to grow",
+       val:()=>SET.newDaily+(SET.newDaily===1?" day":" days"),
+       opts:[1,2,3,4,5,7].map(n=>({v:n,label:n+(n===1?" day (default)":" days")})),
+       get:()=>SET.newDaily,set:v=>{SET.newDaily=v;saveSettings();}},
       {type:"choice",t:"Longest interval",s:"No word goes longer than this between reviews",
        val:()=>SET.maxGap?SET.maxGap+" days":"No limit",
        opts:[{v:20,label:"20 days"},{v:30,label:"30 days"},{v:50,label:"50 days (default)"},{v:75,label:"75 days"},{v:120,label:"120 days"},{v:0,label:"No limit"}],
@@ -5851,14 +5853,14 @@ function endSession(){
   /* "Go again" reruns a deck pass; the at-risk, today's-review and chart
      sessions have no deck behind them, and their words have just been handled */
   const again=$("#done-again");
-  if(again)again.style.display=(reviewing==="a"||reviewing==="tw"||reviewing==="x"||reviewing==="g"||reviewing==="l"||reviewing==="c")?"none":"";
+  if(again)again.style.display=(reviewing==="a"||reviewing==="tw"||reviewing==="x"||reviewing==="g"||reviewing==="l"||reviewing==="c"||reviewing==="f")?"none":"";
   show("scr-done");
 }
 
 function updateHead(){
   $("#back-btn").style.visibility=idx>0?"visible":"hidden";
   $("#prog-bar").style.width=Math.round(100*idx/deck.length)+"%";
-  const fl={s:"Solid",t:"Tentative",n:"Not learned",x:"Review",q:"Search",a:"At risk",tw:"From Progress",g:"From Progress",l:"From Progress",c:"From Progress"}[reviewing]||"";
+  const fl={s:"Solid",t:"Tentative",n:"Not learned",x:"Review",q:"Search",a:"At risk",tw:"From Progress",g:"From Progress",l:"From Progress",c:"From Progress",f:"From Progress"}[reviewing]||"";
   const who=deckName||"All decks";
   $("#session-info").textContent=`${who} · ${mode==="reading"?"Read":"Write"}${fl?" · "+fl:""} · ${idx+1}/${deck.length}${rep[idx]?" · again":""}`;
 }
@@ -6563,11 +6565,11 @@ function answer(r){
   /* Everything below is recomputed from the word's state BEFORE this card was
      first answered, so going back and changing a judgment corrects the streak
      and lapse counters instead of applying a second time. */
-  const IV=rivl(mode),TC=rtclr(mode);
+  const IV=rivl(mode),TC=rtclr(mode),FR=rfresh(mode);
   if(!snap[idx])snap[idx]={r:R[hz],st:ST[hz]||0,lp:LP[hz]||0,bs:BS[hz]||0,
                            pr:PR[hz],sr:SR[hz],dm:DM[hz]?DM[hz].slice():null,
                            t:RL[hz],g:G[hz]?JSON.parse(JSON.stringify(G[hz])):null,
-                           iv:IV[hz],tc:TC[hz]};
+                           iv:IV[hz],tc:TC[hz],fr:FR[hz]};
   const was=snap[idx],wasSolid=was.r==="s";
   ST[hz]=was.st;LP[hz]=was.lp;BS[hz]=was.bs;
   if(was.pr===undefined)delete PR[hz];else PR[hz]=was.pr;
@@ -6576,6 +6578,7 @@ function answer(r){
   if(was.g)G[hz]=JSON.parse(JSON.stringify(was.g));else delete G[hz];
   if(was.iv===undefined)delete IV[hz];else IV[hz]=was.iv;
   if(was.tc===undefined)delete TC[hz];else TC[hz]=was.tc;
+  if(was.fr===undefined)delete FR[hz];else FR[hz]=was.fr;
   /* the interval this word was on before this answer */
   const ivWas=wasSolid?ivlOf(hz,mode):(typeof was.iv==="number"?was.iv:null);
   /* a word that has never reached Solid has no Solid-review count yet, and that
@@ -6595,14 +6598,30 @@ function answer(r){
     if(wasSolid&&was.t&&gap>(was.bs||0)&&was.dm&&was.dm.length)TC[hz]=now;
     if(!everSolid)SR[hz]=0;                              /* first time Solid: the prior is now settled */
     else if(wasSolid)SR[hz]=(SR[hz]||0)+1;               /* one more review survived while Solid */
-    if(wasSolid){
-      /* recalled: the next interval is this gap × growth — never shorter than
-         the interval it was on (an early review doesn't set it back), never
-         longer than the longest interval allowed */
-      const g=was.t?gap:0;
-      IV[hz]=Math.round(Math.min(maxIvl(),Math.max(ivWas||1,g*growth()))*100)/100;
+    if(wasSolid&&FR[hz]>0){
+      /* newly Solid and still on its daily checks: stays at 1 day; a check
+         counts once a day has passed, so a second look the same day doesn't */
+      if(was.t&&gap>=1)FR[hz]--;
+      if(!(FR[hz]>0))delete FR[hz];
+      IV[hz]=1;
+    }else if(wasSolid){
+      /* recalled: the next interval is this gap × growth, never longer than the
+         longest interval allowed. Gaps are whole days, rounded up, so growth
+         always reaches the next day (×1.2: 1, 2, 3, 4, 5, 6, 8, 10…). A review
+         before the word was due never shortens its interval and moves it part
+         of the way: half-way to due earns half the growth. That keeps a word
+         that keeps turning up early (as an extra, or in a deck) from being
+         held at the same interval. */
+      const iv0=ivWas||1,need=Math.max(1,Math.ceil(iv0-1e-9));
+      let nv=iv0;
+      if(was.t){
+        if(gap>=need)nv=gap*growth();
+        else nv=iv0+(gap/need)*(need*growth()-iv0);
+      }
+      IV[hz]=Math.round(Math.min(maxIvl(),Math.max(iv0,nv))*100)/100;
     }else if(!everSolid&&!(was.dm&&was.dm.length)&&!(was.lp>0)){
       IV[hz]=1;                                          /* Solid for the first time: 1, 2, 3, 5, 8… */
+      if((SET.newDaily||1)>1)FR[hz]=SET.newDaily-1;      /* …after this many days in a row at 1 */
     }else{
       /* relearned after a lapse: the interval was halved when it was forgotten */
       IV[hz]=typeof was.iv==="number"?was.iv:Math.max(1,Math.round(growth()*Math.max(1,BS[hz]||0)/2*100)/100);
@@ -6616,6 +6635,7 @@ function answer(r){
       /* forgotten: halve the interval it was on. Longest recall stays as a
          record of what this word has managed. */
       IV[hz]=Math.max(1,Math.round((ivWas||1)/2*100)/100);
+      delete FR[hz];
     }
     else if(!everSolid){
       /* still learning it for the first time: this is what the prior is made of.
