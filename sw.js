@@ -2,7 +2,7 @@
    The page itself is NETWORK-FIRST: every launch checks for a new index.html,
    so GitHub updates appear on the next open. If offline, the cached copy is
    served instead. Static assets stay cache-first for speed. */
-const CACHE = "hsk-flashcards-v7";
+const CACHE = "hsk-flashcards-v8";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./strokes.json", "./dict.json", "./chars.json"];
 
 self.addEventListener("install", (e) => {
