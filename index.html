@@ -420,22 +420,11 @@ body{
 .st-done{margin-top:12px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);border-left:3px solid var(--jade);
   background:var(--card);font-size:12.5px;color:var(--ink)}
 .risk-fold{margin-top:10px}
-.tw-tag{align-self:center;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--cinnabar);
-  border:1px solid var(--cinnabar);border-radius:5px;padding:1px 7px;margin-top:4px}
-.tw-box{margin:10px 0 4px;border:1px solid var(--line);border-left:3px solid var(--cinnabar);border-radius:10px;padding:8px 10px;background:var(--card);text-align:left;width:100%}
-.tw-head{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--cinnabar);margin-bottom:4px}
-.tw-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px dashed var(--line)}
-.tw-row:first-of-type{border-top:none}
-.tw-row .h{font-family:var(--hanzi-font);font-size:22px;line-height:1;flex:0 0 auto;min-width:30px}
-.tw-row .m{flex:1;min-width:0;font-size:12.5px;color:var(--ink);line-height:1.35}
-.tw-row .m i{display:block;font-style:normal;font-size:11px;color:var(--sand)}
-.tw-jump{flex:0 0 auto;border:1px solid var(--line);background:transparent;border-radius:7px;padding:3px 8px;color:var(--ink);cursor:pointer}
-.mixup{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-.mixup .mx-q{font-size:12.5px;color:var(--ink);margin-right:2px}
-.mixup .mx-c{font-family:var(--hanzi-font);font-size:16px;padding:3px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.mixup{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--cinnabar);border-radius:10px;background:var(--card);box-sizing:border-box}
+.mixup .mx-q{flex-basis:100%;font-size:13.5px;color:var(--ink)}
+.mixup .mx-c{font-family:var(--hanzi-font);font-size:19px;padding:5px 11px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
 .mixup .mx-other{font-family:var(--ui-font);font-size:12px}
-.mixup .mx-x{margin-left:auto;border:none;background:transparent;color:var(--sand);font-size:14px;cursor:pointer}
-.risk-row .m .tw-p{display:block;font-style:normal;color:var(--sand);font-size:12px;margin-top:1px}
+.mixup .mx-next{flex-basis:100%;margin-top:4px;padding:12px 0;border-radius:10px;border:none;background:var(--ink);color:var(--paper,#fff);font-size:15px;font-weight:700;cursor:pointer}
 .risk-fold summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 0;
   font-size:12.5px;color:var(--sand);cursor:pointer}
 .risk-fold summary::-webkit-details-marker{display:none}
@@ -624,7 +613,6 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
     <div class="info" id="session-info"></div>
   </div>
   <button class="return-bar" id="return-bar" style="display:none"></button>
-  <div class="mixup" id="mixup" style="display:none"></div>
   <div class="card" id="card"></div>
 </div>
 
@@ -3280,7 +3268,7 @@ document.addEventListener("visibilitychange",()=>{
 /* Every user-tunable lives here so new options only need a DEFAULTS entry and
    a row in the settings spec below. shuffle/mode/voice keep their own live
    globals (used all over) and are folded in whenever settings are saved. */
-const APP_VERSION="1.32";
+const APP_VERSION="1.34";
 const DEFAULTS={
   shuffle:true,
   mode:"reading",
@@ -3733,11 +3721,6 @@ function buildDaily(md,keep,keepMeta){
     if(extraN<=0||inList.has(hz)||kset.has(hz)||R[hz]!=="s"||!wordEntry(hz))return false;
     extras.push(hz);inList.add(hz);meta[hz]=[kind,r2(ratio[hz]!=null?ratio[hz]:dueRatio(hz,md,now))];extraN--;return true;
   };
-  due.filter(hz=>isTrouble(hz,md,now)).forEach(t=>{
-    const ps=partnersOf(t,md).map(p=>p.hz).filter(p=>R[p]==="s");
-    if(ps.some(p=>inList.has(p)||kset.has(p)))return;
-    for(const p of ps)if(add(p,"pair"))break;
-  });
   const half=solid.filter(hz=>!inList.has(hz)&&ratio[hz]>=0.5).sort((a,b)=>ratio[b]-ratio[a]);
   const iso=isolatedSet(md);
   half.filter(hz=>iso.has(hz)).forEach(hz=>add(hz,"lone"));
@@ -4232,30 +4215,14 @@ function solidWords(md){
   return Object.keys(R).filter(hz=>R[hz]==="s"&&wordEntry(hz));
 }
 function durability(md){return chartRows(md,"dur");}
-/* Trouble words, each followed by its partners, for a focused review */
-function troubleDeck(md){
-  const T=troubleWords(md);
-  const cards=[],seen=new Set();
-  T.forEach(hz=>{
-    if(seen.has(hz))return;
-    seen.add(hz);cards.push(hz);
-    partnersOf(hz,md).forEach(p=>{if(!seen.has(p.hz)){seen.add(p.hz);cards.push(p.hz);}});
-  });
-  return cards;
-}
+/* the trouble words on their own, reviewed like any other deck */
 function startTroubleReview(md){
-  const T=new Set(troubleWords(md));
-  let words=troubleDeck(md);
+  let words=troubleWords(md).slice();
   if(!words.length)return;
   navStack=[];
   leaveStatsForReview();
   level=0;deckName="Trouble words";mode=md;reviewing="tw";
-  /* shuffle as clusters, so each trouble word stays near its partners */
-  const clusters=[];let cur=null;
-  words.forEach(hz=>{if(T.has(hz)||!cur){cur=[hz];clusters.push(cur);}else cur.push(hz);});
-  let cs=clusters;
-  if(shuffleOn)cs=[...cs].sort(()=>Math.random()-0.5);
-  words=arrangePairs([].concat(...cs),md);
+  if(shuffleOn)words=[...words].sort(()=>Math.random()-0.5);
   deck=words.map(hz=>wordEntry(hz)).filter(Boolean);
   idx=0;sess={s:0,t:0,n:0};given=[];snap=[];rep=[];repN={};repQ=[];repCount=0;
   show("scr-card");renderCard();renderReturnBar();
@@ -4372,12 +4339,11 @@ function renderStats(){
   const week=tot.slice(3).reduce((a,b)=>a+b,0);
   const tested=nSolid-tot[0];
   const trouble=troubleWords(md),DMt=rdemote(md);
-  const nPartners=troubleDeck(md).length-trouble.length;
   const troubleRows=trouble.map(hz=>{
-    const e=wordEntry(hz)||[hz,"",""],ps=partnersOf(hz,md);
+    const e=wordEntry(hz)||[hz,"",""];
     const dm=DMt[hz]||[],ago=dm.length?calDays(dm[dm.length-1]):0;
     return `<div class="risk-row"><span class="h">${esc(hz)}</span>
-      <span class="m"><b>${esc(e[1])}</b> ${esc(e[2])}${ps.length?`<i class="tw-p">with ${ps.map(p=>esc(p.hz)).join(" · ")}</i>`:""}</span>
+      <span class="m"><b>${esc(e[1])}</b> ${esc(e[2])}</span>
       <span class="d">demoted ${dm.length}×<i>last ${ago?ago+" d ago":"today"}</i></span></div>`;
   }).join("");
   /* time since last review */
@@ -4401,11 +4367,11 @@ function renderStats(){
     <div class="st-card">
       <h3>Trouble words</h3>
       <div class="st-hero"><b>${trouble.length}</b><span>word${trouble.length===1?"":"s"} demoted three times<br>within six weeks</span></div>
-      ${trouble.length?`<button class="risk-go" id="risk-go">Review ${trouble.length===1?"it":"them"} with ${nPartners?nPartners+" look-alike"+(nPartners===1?"":"s"):"their look-alikes"}</button>
+      ${trouble.length?`<button class="risk-go" id="risk-go">${trouble.length===1?"Review this word":"Review these "+trouble.length+" words"}</button>
         <details class="risk-fold" id="risk-fold"${riskOpen?" open":""}><summary><span>${trouble.length===1?"Show the word":"Show the "+trouble.length+" words"}</span><i class="chev" aria-hidden="true"></i></summary>
           <div class="risk-list">${troubleRows}</div>
         </details>`:""}
-      <div class="set-note">A word leaves this list once it is recalled after a longer gap than it had ever managed. Partners are words that sound alike, share a sound component or a character, or have a related meaning — and any you have marked as mixed up.</div>
+      <div class="set-note">A word leaves this list once it is recalled after a longer gap than it had ever managed. In today's review, trouble words come up with the other words that are due, and similar words that are also due (alike in sound, sound component, character or meaning, or marked as mixed up) are placed close to them.</div>
     </div>
     <div class="st-card">
       <h3>How long your words are remembered</h3>
@@ -4478,10 +4444,9 @@ function renderHome(){
   const recT=dailyRec(homeMode),Rw=rmap(homeMode);
   const kinds={due:0,extra:0};
   dueWords.forEach(hz=>{const m=recT.m&&recT.m[hz];if(m&&m[0]!=="due")kinds.extra++;else kinds.due++;});
-  const nTroubleToday=[...dueWords].filter(hz=>isTrouble(hz,homeMode)).length;
   const later=Math.max(0,(recT.nd||0)-recT.w.filter(hz=>recT.m&&recT.m[hz]&&recT.m[hz][0]==="due").length);
   const pl=(n,one,many)=>n===1?one:many;
-  const mixLine=`<div class="from">${kinds.due} due${kinds.extra?` · ${kinds.extra} extra`:""}${nTroubleToday?` · ${nTroubleToday} trouble word${pl(nTroubleToday,"","s")} next to ${pl(nTroubleToday,"its","their")} look-alikes`:""}</div>`;
+  const mixLine=`<div class="from">${kinds.due} due${kinds.extra?` · ${kinds.extra} extra`:""}</div>`;
   const laterLine=later?`<div class="from">${later} more ${pl(later,"is","are")} due and will come first tomorrow.</div>`:"";
   if(dueTotal){
     const t=document.createElement("div");
@@ -5217,10 +5182,11 @@ async function editCardWord(hz){
   const e=wordEntry(hz);
   if(e&&deck[idx]&&deck[idx][0]===hz)deck[idx]=e;
   /* rebuild both faces: in writing mode the meaning lives on the front */
-  const wasAnswered=answeredThisCard;
+  const wasAnswered=answeredThisCard,mh=mixHold;
   renderCard();
   answeredThisCard=wasAnswered;
   flipCard(true);
+  if(mh&&mh.idx===idx)showMixupOnCard(mh.hz,mh.md);
 }
 function addWordToList(hz,silent){
   const L=listById(curList);
@@ -5557,7 +5523,7 @@ function settingsSpec(){
       {type:"toggle",t:"Show review history on cards",s:"The “3 reviews · 5d ago” note on the front of each card",
        get:()=>SET.showStats,set:v=>{SET.showStats=v;saveSettings();}}
     ]},
-    {title:"Daily review",daily:true,note:"Each Solid word comes back when its interval is up. Recalling it stretches the interval by the growth factor; forgetting it halves the interval. A newly learned word starts at 1 day: 1, 2, 3, 5, 8, 12 days and so on. Words demoted three times within six weeks become trouble words and are reviewed next to their look-alikes and sound-alikes.",
+    {title:"Daily review",daily:true,note:"Each Solid word comes back when its interval is up. Recalling it stretches the interval by the growth factor; forgetting it halves the interval. A newly learned word starts at 1 day: 1, 2, 3, 5, 8, 12 days and so on. Words demoted three times within six weeks become trouble words, listed under Progress. They come up with the rest of the day's words, and similar words that are also due are placed close to them.",
      rows:[
       {type:"stepper",t:"Words a day",s:"The most today’s review offers, in each mode",min:20,max:300,step:10,
        get:()=>SET.dayCap,set:v=>{SET.dayCap=v;saveSettings();markDailyChanged("Daily review");}},
@@ -5929,13 +5895,12 @@ function renderCard(){
     <div class="corner">${ZI[cardLevel()]||"卡"}</div>
     <div class="face" id="face-front">
       ${SET.showStats?`<div class="review-stat">${cardStat(hz)}</div>`:""}
-      ${isTrouble(hz,mode)?`<div class="tw-tag">trouble word</div>`:""}
       ${front}
       <button class="tap-flip" id="flip">Flip card</button>
     </div>
     <div class="face" id="face-back" style="display:none"></div>`;
   $("#flip").onclick=()=>flipCard(true);
-  renderMixup();
+  mixHold=null;
 }
 /* Toggle between the two faces of the current card. The back face is built
    once on first flip and then kept alive, so flipping to the front and back
@@ -5947,7 +5912,6 @@ function flipCard(toBack){
     const [hz,py,en]=deck[idx];
     if(mode==="reading")readingBack(hz,py,en);else writingBack(hz,py,en);
     b.dataset.built="1";
-    if(mode==="reading")openTroubleHelp(card,hz);
   }
   card.classList.remove("swap");void card.offsetWidth;card.classList.add("swap");
   f.style.display=toBack?"none":"flex";
@@ -6068,52 +6032,33 @@ function bindZiJumps(card){
   });
 }
 
-/* ---------- trouble words on the card ---------- */
-const WHY_LABEL={conf:"you mixed these up",tone:"sounds the same",sound:"sounds alike",comp:"looks alike",chr:"shares a character",mean:"similar meaning"};
-function troubleBoxHTML(hz,md){
-  if(!isTrouble(hz,md))return "";
-  const ps=partnersOf(hz,md);
-  const esc=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  const order=["conf","tone","sound","comp","chr","mean"];
-  const rows=ps.map(p=>{
-    const e=wordEntry(p.hz)||[p.hz,"",""],why=order.filter(k=>p.why.indexOf(k)>=0).slice(0,2).map(k=>WHY_LABEL[k]).join(" · ");
-    return `<div class="tw-row"><span class="h">${esc(p.hz)}</span><span class="m"><b>${esc(e[1])}</b> ${esc(e[2])}<i>${esc(why)}</i></span>`+
-      `<button class="tw-jump" data-hz="${esc(p.hz)}" data-lv="${e[3]||0}" title="Open this word">↗</button></div>`;
-  }).join("");
-  return `<div class="tw-box"><div class="tw-head">Trouble word${ps.length?" · don’t mix it up with":""}</div>${rows}</div>`;
-}
-function bindTroubleBox(card){
-  card.querySelectorAll(".tw-jump").forEach(b=>{
-    b.onclick=ev=>{ev.stopPropagation();startSearchCard(b.dataset.hz,+b.dataset.lv,true);};
-  });
-}
-/* a trouble word's breakdown opens by itself once the answer is showing */
-function openTroubleHelp(card,hz){
-  if(!isTrouble(hz,mode))return;
-  const box=card.querySelector("#tw-box");
-  if(box&&box.style.display==="none")box.style.display="block";
-  const panel=card.querySelector("#zi-wrap"),zb=card.querySelector("#zi-btn");
-  if(zb&&panel&&panel.style.display!=="block")zb.onclick();
-}
-/* ---------- "Mixed up with…?" after a Solid word is forgotten ---------- */
-let mixPending=null;
-function renderMixup(){
-  const el=$("#mixup");
-  if(!el)return;
-  const cur=deck[idx]&&deck[idx][0];
-  if(!mixPending||mixPending.md!==mode||mixPending.hz===cur){el.style.display="none";el.innerHTML="";return;}
-  const hz=mixPending.hz,md=mixPending.md;
+/* ---------- "Mixed up with…?" after a Solid word is forgotten ----------
+   The card stays put: the rating buttons give way to a short question, and
+   the session moves on when you pick a word or tap Next. */
+let mixHold=null;
+function showMixupOnCard(hz,md){
+  const card=$("#card");
+  if(!card||!deck[idx]||deck[idx][0]!==hz)return false;
+  mixHold={hz,md,idx};
+  const ans=card.querySelector(".answers");if(ans)ans.style.display="none";
+  const old=card.querySelector("#mixup");if(old)old.remove();
   const cands=partnersOf(hz,md,4);
   const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  el.innerHTML=`<span class="mx-q">Mixed up <b>${esc(hz)}</b> with…?</span>`+
+  const last=idx+1>=deck.length;
+  const el=document.createElement("div");
+  el.className="mixup";el.id="mixup";
+  el.innerHTML=`<span class="mx-q">Did you mix up <b>${esc(hz)}</b> with another word?</span>`+
     cands.map(p=>`<button class="mx-c" data-p="${esc(p.hz)}">${esc(p.hz)}</button>`).join("")+
-    `<button class="mx-c mx-other">Other…</button><button class="mx-x" aria-label="Dismiss">✕</button>`;
-  el.style.display="flex";
+    `<button class="mx-c mx-other">Other…</button>`+
+    `<button class="mx-next">None — ${last?"finish":"next card ›"}</button>`;
+  (ans&&ans.parentNode?ans.parentNode:card.querySelector("#face-back")||card).insertBefore(el,ans?ans.nextSibling:null);
+  const go=()=>{if(mixHold&&mixHold.idx===idx){mixHold=null;advanceCard();}};
+  /* the answer goes in the history too, "none" included: k:"mix", p = the word or "" */
+  const note=p=>{try{logEvent({t:Date.now(),k:"mix",w:hz,m:md==="reading"?"r":"w",p:p||"",x:reviewing||""});}catch(e){}};
   const done=p=>{
-    recordConfusion(md,hz,p);
-    el.innerHTML=`<span class="mx-q">✓ Noted: <b>${esc(hz)}</b> and <b>${esc(p)}</b> will be reviewed together.</span>`;
-    mixPending=null;
-    setTimeout(()=>{if(!mixPending){el.style.display="none";el.innerHTML="";}},2200);
+    recordConfusion(md,hz,p);note(p);
+    el.innerHTML=`<span class="mx-q">✓ Noted: <b>${esc(hz)}</b> and <b>${esc(p)}</b> will be kept close together in reviews.</span>`;
+    setTimeout(go,900);
   };
   el.querySelectorAll(".mx-c[data-p]").forEach(b=>b.onclick=()=>done(b.dataset.p));
   el.querySelector(".mx-other").onclick=async()=>{
@@ -6123,7 +6068,9 @@ function renderMixup(){
     if(w&&w!==hz&&wordEntry(w))done(w);
     else await showDialog("Not found","That word isn’t in your studied words. Type it in characters, exactly as it appears in the app.",[{label:"OK",value:1,kind:"safe"}]);
   };
-  el.querySelector(".mx-x").onclick=()=>{mixPending=null;el.style.display="none";el.innerHTML="";};
+  el.querySelector(".mx-next").onclick=()=>{note("");go();};
+  try{el.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
+  return true;
 }
 function readingBack(hz,py,en){
   const card=$("#card");
@@ -6133,7 +6080,6 @@ function readingBack(hz,py,en){
     <div class="small-hanzi">${hz}</div>
     ${pinyinPill(hz,py)}
     <div class="english">${en||"<i style=\"color:var(--sand)\">no meaning yet — tap ✎ Edit this card</i>"}</div>
-    <div id="tw-box">${troubleBoxHTML(hz,mode)}</div>
     ${ex?`<button class="ex-btn" id="ex-btn">例 Show example</button>
     <div class="example" id="ex" style="display:none">
       <div class="ex-hanzi" title="Tap to hear">${ex[0]} 🔊</div>
@@ -6158,7 +6104,7 @@ function readingBack(hz,py,en){
   };
   const exh=card.querySelector(".ex-hanzi");
   if(exh&&ex)exh.onclick=()=>speak(ex[0]);
-  bindZi(card,hz,level);bindTroubleBox(card);
+  bindZi(card,hz,level);
   const eb2=$("#edit-card-btn");
   if(eb2)eb2.onclick=()=>editCardWord(hz);
   $("#ans-n").onclick=()=>answer("n");
@@ -6192,7 +6138,6 @@ function writingBack(hz,py,en){
       ${ex[1]?`<div class="ex-pinyin">${ex[1]}</div>`:""}
       <div class="ex-english">${ex[2]}</div>
     </div>`:""}
-    <div id="tw-box" style="display:none">${troubleBoxHTML(hz,mode)}</div>
     <button class="ex-btn" id="zi-btn">字 Character breakdown</button>
     <div id="zi-wrap" style="display:none"></div>
     <button class="ex-btn subtle" id="edit-card-btn">✎ Edit this card</button>
@@ -6211,7 +6156,7 @@ function writingBack(hz,py,en){
   };
   const exh=card.querySelector(".ex-hanzi");
   if(exh&&ex)exh.onclick=()=>speak(ex[0]);
-  bindZi(card,hz,level);bindTroubleBox(card);
+  bindZi(card,hz,level);
   const eb2=$("#edit-card-btn");
   if(eb2)eb2.onclick=()=>editCardWord(hz);
   document.querySelectorAll("#squares canvas").forEach(cv=>setupCanvas(cv,size));
@@ -6546,7 +6491,6 @@ function revealInstant(chars,size){
   });
   setRevealMode("view");
   $("#wr-answers").style.display="flex";
-  if(deck[idx])openTroubleHelp($("#card"),deck[idx][0]);
 }
 
 function revealWriting(chars,size,hz){
@@ -6563,7 +6507,6 @@ function revealWriting(chars,size,hz){
   };
   animateAt(0);
   $("#wr-answers").style.display="flex";
-  if(deck[idx])openTroubleHelp($("#card"),deck[idx][0]);
 }
 
 /* ---------- Repeats of new words within a Tentative or Not learned pass ---------- */
@@ -6709,10 +6652,14 @@ function answer(r){
     ...(m=>m?{pk:m[0],pw:m[1]}:{})(pickMeta(hz)),
     ...(isTrouble(hz,mode,now)?{tr:1}:{})});
   sess[r]++;
-  /* forgot a Solid word: offer to note what it was mixed up with */
-  mixPending=(wasSolid&&r!=="s")?{hz,md:mode}:null;
   scheduleRepeat(hz,r,prev,was,everSolid);
   saveStore();
+  /* forgot a Solid word: ask, on this card, what it was mixed up with */
+  if(wasSolid&&r!=="s"&&showMixupOnCard(hz,mode))return;
+  advanceCard();
+}
+function advanceCard(){
+  mixHold=null;
   idx++;
   placeRepeat();
   if(idx<deck.length){renderCard();}
