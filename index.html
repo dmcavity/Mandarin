@@ -3268,7 +3268,7 @@ document.addEventListener("visibilitychange",()=>{
 /* Every user-tunable lives here so new options only need a DEFAULTS entry and
    a row in the settings spec below. shuffle/mode/voice keep their own live
    globals (used all over) and are folded in whenever settings are saved. */
-const APP_VERSION="1.35";
+const APP_VERSION="1.37";
 const DEFAULTS={
   shuffle:true,
   mode:"reading",
@@ -3342,6 +3342,26 @@ function stampDaily(){
   if(ch)saveStore();
 }
 let dailyGroup="Daily review";
+/* A new growth factor applies to the intervals words already have, not just to
+   the next recall: each interval is the last gap × growth, so it is rescaled by
+   new ÷ old. Words still at 1 day (newly Solid) stay at 1. Changing back
+   restores them. The change is noted in the history for later analysis. */
+function setGrowth(v){
+  const old=SET.growth||1.5;
+  if(!(v>0)||v===old)return;
+  const f=v/old;
+  ["reading","writing"].forEach(md=>{
+    const IV=rivl(md);
+    Object.keys(IV).forEach(hz=>{
+      const I=IV[hz];
+      if(typeof I!=="number"||!(I>1))return;
+      IV[hz]=Math.max(1,Math.round(I*f*100)/100);
+    });
+  });
+  try{logEvent({t:Date.now(),k:"growth",from:old,to:v});}catch(e){}
+  SET.growth=v;
+  saveStore();saveSettings();
+}
 function markDailyChanged(group){dailyGroup=group;updateDailyNotice();}
 function applyDailyToday(){
   for(const k of staleDailyKeys()){
@@ -4454,6 +4474,10 @@ function renderHome(){
   const later=Math.max(0,(recT.nd||0)-recT.w.filter(hz=>recT.m&&recT.m[hz]&&recT.m[hz][0]==="due").length);
   const pl=(n,one,many)=>n===1?one:many;
   const mixLine=`<div class="from">${kinds.due} due${kinds.extra?` · ${kinds.extra} extra`:""}</div>`;
+  /* words reviewed earlier today count toward the day's total, which is why
+     a late rebuild can leave little or no room for extras */
+  const doneT=(recT.done||[]).length,capT=SET.dayCap||100;
+  const doneLine=doneT&&dueTotal?`<div class="from">${doneT} already reviewed today count toward the ${capT} a day${kinds.extra||recT.w.length<capT?"":", so there is no room for extras"}.</div>`:"";
   const laterLine=later?`<div class="from">${later} more ${pl(later,"is","are")} due and will come first tomorrow.</div>`:"";
   if(dueTotal){
     const t=document.createElement("div");
@@ -4461,7 +4485,7 @@ function renderHome(){
     t.innerHTML=`<div class="lab">Today</div>
       <div class="big"><b>${dueTotal}</b><span>word${dueTotal===1?"":"s"} for review</span></div>
       <div class="from">${parts.map(p=>`${esc(p.label)} · ${p.words.length}`).join(" &nbsp;·&nbsp; ")}</div>
-      ${mixLine}${laterLine}
+      ${mixLine}${doneLine}${laterLine}
       <button class="go" id="today-go">Start today’s review</button>`;
     wrap.appendChild(t);
   }else if(anyScheduled){
@@ -5527,10 +5551,10 @@ function settingsSpec(){
        get:()=>SET.dayCap,set:v=>{SET.dayCap=v;saveSettings();markDailyChanged("Daily review");}},
       {type:"stepper",t:"Extra words",s:"Added when fewer words than that are due, up to this many",min:0,max:100,step:5,
        get:()=>SET.extraWords,set:v=>{SET.extraWords=v;saveSettings();markDailyChanged("Daily review");}},
-      {type:"choice",t:"Interval growth",s:"Each time you recall a word, its next review waits this many times longer",
+      {type:"choice",t:"Interval growth",s:"Each time you recall a word, its next review waits this many times longer. Changing it rescales the intervals your words have now",
        val:()=>"×"+SET.growth,
        opts:[1.2,1.3,1.5,1.75,2,2.5].map(g=>({v:g,label:"×"+g+(g===1.5?" (default)":"")})),
-       get:()=>SET.growth,set:v=>{SET.growth=v;saveSettings();markDailyChanged("Daily review");}},
+       get:()=>SET.growth,set:v=>{setGrowth(v);markDailyChanged("Daily review");}},
       {type:"choice",t:"Daily checks for new words",s:"A word newly marked Solid is reviewed on this many days in a row before its gap starts to grow",
        val:()=>SET.newDaily+(SET.newDaily===1?" day":" days"),
        opts:[1,2,3,4,5,7].map(n=>({v:n,label:n+(n===1?" day (default)":" days")})),
