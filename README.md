@@ -4,12 +4,13 @@
 
 The name comes from Confucius: 温故而知新, "review the old and you will learn the new." That is what the app does — it brings back what you have learned, at the right time, so it stays.
 
-A Mandarin flashcard app for reading and writing the 1,208 words of HSK levels 1–4. It runs in the browser, installs on a phone like a native app, and works offline.
+A Mandarin flashcard app for reading and writing the words of HSK levels 1–4: the 1,978 words of HSK 3.0 (the 2025 syllabus) or the 1,208 words of HSK 2.0. It runs in the browser, installs on a phone like a native app, and works offline.
 
 **Open the app:** https://dmcavity.github.io/Mandarin/
 
 ## Features
 
+- **HSK 3.0 or HSK 2.0.** Choose the word lists in Settings. Progress is kept per word, so switching back and forth loses nothing. In HSK 3.0, level 4 is split into two decks (words you have already studied and the most common words first), and HSK 2.0 words outside HSK 3.0 levels 1–4 are kept in an **HSK 2.0 only** deck and stay in the daily review. The first time you switch, learned words in your own lists can move to their HSK decks.
 - **Two drills for every word.**
   - **Reading 认:** see the characters, recall the pinyin and meaning, then flip the card to check.
   - **Writing 写:** see the pinyin and meaning, write the characters from memory on the screen, then reveal the answer or watch the stroke order animate.
@@ -28,7 +29,7 @@ A Mandarin flashcard app for reading and writing the 1,208 words of HSK levels 1
 - **Search** by English, pinyin or characters. Words that aren't in the app can be added to a list straight from the dictionary; if a word isn't there either, the app can translate it online or link to MDBG and Google Translate.
 - **Pronunciation** using the Chinese voices installed on your device.
 - **Character breakdowns** show each part of a character with its pinyin and meaning, and whether it gives the character its meaning or its sound. Breakdowns cover about 9,500 characters, including those in words you add.
-- **Example sentences** for HSK words.
+- **Example sentences** for every HSK word.
 - **Offline.** Everything except the optional online lookups is stored in the app.
 
 ## Install
@@ -52,12 +53,12 @@ New versions load automatically the next time the app is opened with a connectio
 
 | File | Contents |
 |---|---|
-| `index.html` | The whole app: code, styles, HSK vocabulary, example sentences, character data and the bundled Hanzi Writer library |
+| `index.html` | The whole app: code, styles, HSK 2.0 and HSK 3.0 vocabulary, example sentences, character data and the bundled Hanzi Writer library |
 | `sw.js` | Service worker for offline use and updates |
 | `manifest.json` | App name, icons, and the share target that lets other apps send words to it |
 | `dict.json` | Dictionary used to look up words you add (from CC-CEDICT) |
 | `chars.json` | Character breakdowns for characters outside HSK 1–4, loaded when a breakdown needs one (from Make Me a Hanzi and CC-CEDICT) |
-| `strokes.json` | Stroke outlines for the 1,073 characters in the app (from hanzi-writer-data) |
+| `strokes.json` | Stroke outlines for the 1,142 characters in the app (from hanzi-writer-data) |
 | `icon-192.png`, `icon-512.png` | App icons |
 | `THIRD-PARTY-NOTICES.md`, `ARPHICPL.TXT` | Credits and licences for the components below |
 
@@ -77,11 +78,13 @@ The app builds on:
 - stroke data from [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) and [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (Arphic Public License);
 - Make Me a Hanzi dictionary data (LGPL v3 or later);
 - [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-cedict) (CC BY-SA 4.0);
-- HSK word lists by [clem109](https://github.com/clem109/hsk-vocabulary) and [drkameleon](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT);
+- HSK 2.0 word lists by [clem109](https://github.com/clem109/hsk-vocabulary) and [drkameleon](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT);
+- HSK 3.0 word lists by [Gushi](https://gushichinese.com/hsk-3.0/words/1), from the official 考试大纲 (CC BY-SA 4.0), with example sentences largely from [Tatoeba](https://tatoeba.org) (CC BY 2.0 FR);
+- word frequencies from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0) and [jieba](https://github.com/fxsjy/jieba) (MIT), used to order HSK 3.0 level 4;
 - word frequencies from SUBTLEX-CH (Cai & Brysbaert, 2010).
 
 Full details, including how the stroke data was modified, are in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). The same list appears in the app under **Settings → About → Credits & licences**.
 
-`dict.json` is derived from CC-CEDICT and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `chars.json` is derived from Make Me a Hanzi and CC-CEDICT and is shared under their licences (LGPL v3 or later; CC BY-SA 4.0).
+`dict.json` is derived from CC-CEDICT and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as is the HSK 3.0 word data inside `index.html` (`H3`, `EX3`). `chars.json` is derived from Make Me a Hanzi and CC-CEDICT and is shared under their licences (LGPL v3 or later; CC BY-SA 4.0).
 
 Built with the help of [Claude](https://www.anthropic.com), by Anthropic.
