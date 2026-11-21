@@ -423,7 +423,20 @@ body{
 .mixup{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--cinnabar);border-radius:10px;background:var(--card);box-sizing:border-box}
 .mixup .mx-q{flex-basis:100%;font-size:13.5px;color:var(--ink)}
 .mixup .mx-c{font-family:var(--hanzi-font);font-size:19px;padding:5px 11px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
-.mixup .mx-other{font-family:var(--ui-font);font-size:12px}
+.mixup .mx-chars,.mixup .mx-alikes{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
+.mixup .mx-big{display:flex;flex-direction:column;align-items:center;min-width:58px;padding:6px 10px 5px;font-family:var(--hanzi-font);font-size:30px;line-height:1.1;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.mixup .mx-al{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:5px 9px 4px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.mixup .mx-al b{font-family:var(--hanzi-font);font-size:26px;font-weight:400;line-height:1.15}
+.mixup .mx-big small,.mixup .mx-al small{font-family:var(--ui-font);font-size:11.5px;color:var(--sand);margin-top:2px;white-space:nowrap}
+.mixup .mx-links{display:flex;flex-wrap:wrap;gap:4px 14px;flex-basis:100%}
+.mixup .mx-link{border:none;background:transparent;padding:4px 0;font-size:13px;font-weight:600;color:var(--cinnabar);cursor:pointer}
+.mixup .mx-none{flex-basis:100%;font-size:13px;color:var(--sand);font-style:italic}
+.mixup .mx-search{flex-basis:100%;box-sizing:border-box;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.mixup .mx-hits{display:flex;flex-direction:column;gap:4px;flex-basis:100%}
+.mixup .mx-hit{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:8px;text-align:left;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.mixup .mx-hit .h{font-family:var(--hanzi-font);font-size:19px}
+.mixup .mx-hit .p{font-size:12.5px;color:var(--cinnabar)}
+.mixup .mx-hit .e{font-size:12.5px;color:var(--sand);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mixup .mx-next{flex-basis:100%;margin-top:4px;padding:12px 0;border-radius:10px;border:none;background:var(--ink);color:var(--paper,#fff);font-size:15px;font-weight:700;cursor:pointer}
 .risk-fold summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 0;
   font-size:12.5px;color:var(--sand);cursor:pointer}
@@ -6137,13 +6150,13 @@ document.addEventListener("visibilitychange",()=>{
 /* Every user-tunable lives here so new options only need a DEFAULTS entry and
    a row in the settings spec below. shuffle/mode/voice keep their own live
    globals (used all over) and are folded in whenever settings are saved. */
-const APP_VERSION="1.38";
+const APP_VERSION="1.40";
 const DEFAULTS={
   shuffle:true,
   mode:"reading",
   voice:null,
   dayCap:100,                   // today's review: at most this many words a day, per mode
-  extraWords:30,                // ...of which up to this many extras when fewer are due
+  extraPct:25,                  // extras: up to as many as are due, and at most this % of your other Solid words
   growth:1.5,                   // each recall multiplies a word's interval by this
   hsk:3,                        // which HSK word lists fill the decks: 3 (2025 syllabus) or 2 (2012); settings saved before 1.38 mean 2
   newDaily:1,                   // a newly Solid word is checked on this many days in a row before its gap grows
@@ -6166,7 +6179,7 @@ function applySettings(o){
   if(!o||typeof o!=="object")return;
   const d=DEFAULTS;
   SET.dayCap=(typeof o.dayCap==="number"&&o.dayCap>=10&&o.dayCap<=500)?Math.round(o.dayCap):d.dayCap;
-  SET.extraWords=(typeof o.extraWords==="number"&&o.extraWords>=0&&o.extraWords<=200)?Math.round(o.extraWords):d.extraWords;
+  SET.extraPct=(typeof o.extraPct==="number"&&o.extraPct>=0&&o.extraPct<=100)?Math.round(o.extraPct):d.extraPct;
   SET.growth=(typeof o.growth==="number"&&o.growth>=1.1&&o.growth<=3)?Math.round(o.growth*100)/100:d.growth;
   SET.hsk=(o.hsk===2||o.hsk===3)?o.hsk:2;   /* no choice saved yet: you were using HSK 2.0 */
   SET.newDaily=(typeof o.newDaily==="number"&&o.newDaily>=1&&o.newDaily<=7)?Math.round(o.newDaily):d.newDaily;
@@ -6193,7 +6206,7 @@ function applySettings(o){
    change made part-way through the day never resets a review already under way.
    Each list is stamped with the settings it was drawn under; where those differ
    from the current ones, a notice in Settings offers to apply them today. */
-function dailySig(){return [SET.dayCap,SET.extraWords,SET.growth,SET.maxGap|0].join("|");}
+function dailySig(){return [SET.dayCap,"p"+SET.extraPct,SET.growth,SET.maxGap|0].join("|");}
 /* today's lists whose settings no longer match */
 function staleDailyKeys(){
   const t=todayStr();
@@ -6514,7 +6527,7 @@ function glossKeys(en){
 let simCache={};
 function simIndex(md){
   const words=studiedWords(md);
-  const key=todayStr()+"|"+words.length+"|"+Object.keys(rconf(md)).length;
+  const key=todayStr()+"|"+words.length+"|"+Object.keys(rconf(md)).length+"|"+Object.keys(rcconf(md)).length;
   if(simCache[md]&&simCache[md].key===key)return simCache[md];
   const info={},by={chr:{},tone:{},sound:{},comp:{},mean:{}};
   const push=(m,k,hz)=>{(m[k]=m[k]||new Set()).add(hz);};
@@ -6546,12 +6559,15 @@ function partnersOf(hz,md,n){
   me.snd.forEach(x=>mark(S.by.comp[x],"comp",p=>S.info[p]&&S.info[p].chars.some(c=>me.chars.indexOf(c)>=0)));
   me.keys.forEach(k=>mark(S.by.mean[k],"mean"));
   conf.forEach(p=>{if(S.info[p])(kinds[p]=kinds[p]||{}).conf=1;});
+  /* characters you've mixed up (已 / 以): words using the other one are partners */
+  const CC=rcconf(md);
+  me.chars.forEach(c=>(CC[c]||[]).forEach(x=>mark(S.by.chr[x],"cc",p=>S.info[p]&&S.info[p].chars.indexOf(c)>=0)));
   const out=[];
   Object.keys(kinds).forEach(p=>{
     const k=kinds[p];
     const base=Math.max(k.tone?W.tone:0,k.sound?W.sound:0)+(k.comp?W.comp:0)+(k.chr?W.chr:0)+(k.mean?W.mean:0);
-    if(!k.conf&&base<0.8)return;
-    const score=base+(k.conf?10:0)+((DM[p]&&DM[p].length)?0.3:0)+(isTrouble(p,md,now)?0.5:0);
+    if(!k.conf&&!k.cc&&base<0.8)return;
+    const score=base+(k.conf?10:0)+(k.cc?2:0)+((DM[p]&&DM[p].length)?0.3:0)+(isTrouble(p,md,now)?0.5:0);
     out.push({hz:p,score,why:Object.keys(k)});
   });
   out.sort((a,b)=>b.score-a.score||((R[b.hz]==="s")-(R[a.hz]==="s")));
@@ -6601,7 +6617,7 @@ function arrangePairs(list,md){
 function dailyKey(md){return "all-"+md;}
 function buildDaily(md,keep,keepMeta){
   store.daily=store.daily||{};
-  const R=rmap(md),now=Date.now(),cap=SET.dayCap||100,xcap=SET.extraWords||0;
+  const R=rmap(md),now=Date.now(),cap=SET.dayCap||100,pct=(SET.extraPct==null?25:SET.extraPct)/100;
   keep=keep||[];keepMeta=keepMeta||{};
   const kset=new Set(keep);
   const solid=Object.keys(R).filter(hz=>R[hz]==="s"&&wordEntry(hz)&&!kset.has(hz));
@@ -6610,7 +6626,16 @@ function buildDaily(md,keep,keepMeta){
   const room=Math.max(0,cap-keep.length);
   const due=dueAll.slice(0,room);
   const inList=new Set(due);
-  let extraN=Math.min(xcap,Math.max(0,room-due.length));
+  /* Extras: up to as many as are due (n), at most extraPct of your other
+     Solid words, and never past the day's total. On a rebuild part-way through
+     the day, words already reviewed count: due ones toward n, extras toward the
+     allowance, and every Solid one toward "your Solid words". */
+  const keptDue=keep.filter(hz=>keepMeta[hz]&&keepMeta[hz][0]==="due").length;
+  const keptExtra=keep.filter(hz=>keepMeta[hz]&&keepMeta[hz][0]!=="due").length;
+  const nDue=due.length+keptDue;
+  const others=solid.length+keep.filter(hz=>R[hz]==="s").length-dueAll.length-keptDue;
+  const allowance=Math.min(nDue,Math.floor(pct*Math.max(0,others)));
+  let extraN=Math.max(0,Math.min(allowance-keptExtra,room-due.length));
   const meta={};
   keep.forEach(hz=>{if(keepMeta[hz])meta[hz]=keepMeta[hz];});
   const r2=x=>Math.round(x*100)/100;
@@ -7676,7 +7701,7 @@ function wipeProgress(deckId){
   if(!dk)return;
   if(store.stats)delete store.stats[dk.id];
   const hzs=dk.words.map(v=>v[0]);
-  ["ratings","reviews","lastrev","grad","streak","lapses","best","prior","solidrev","demotions","ivl","tclr","conf","fresh"].forEach(k=>{
+  ["ratings","reviews","lastrev","grad","streak","lapses","best","prior","solidrev","demotions","ivl","tclr","conf","cconf","fresh"].forEach(k=>{
     if(!store[k])return;
     ["reading","writing"].forEach(md=>{const m=store[k][md];if(m)hzs.forEach(hz=>delete m[hz]);});
   });
@@ -8505,12 +8530,14 @@ function settingsSpec(){
       {type:"toggle",t:"Show review history on cards",s:"The “3 reviews · 5d ago” note on the front of each card",
        get:()=>SET.showStats,set:v=>{SET.showStats=v;saveSettings();}}
     ]},
-    {title:"Daily review",daily:true,note:"Each Solid word comes back when its interval is up. Recalling it stretches the interval by the growth factor; forgetting it halves the interval. A newly learned word starts at 1 day: 1, 2, 3, 5, 8, 12 days and so on. Gaps are whole days, rounded up, so even a small growth factor moves on a day at a time (×1.2: 1, 2, 3, 4, 5, 6, 8, 10, 12, 15…). Reviewing a word before it is due moves its interval part of the way. A word forgotten three times within six weeks is kept close to similar words (alike in sound, sound component, character or meaning) that are also in the day's review.",
+    {title:"Daily review",daily:true,note:"Each Solid word comes back when its interval is up. Recalling it stretches the interval by the growth factor; forgetting it halves the interval. A newly learned word starts at 1 day: 1, 2, 3, 5, 8, 12 days and so on. Gaps are whole days, rounded up, so even a small growth factor moves on a day at a time (×1.2: 1, 2, 3, 4, 5, 6, 8, 10, 12, 15…). Reviewing a word before it is due moves its interval part of the way. If fewer words are due than the daily limit, extras are added from words at least halfway to their due date: no more than are due, and no more than the Extra words share of your other Solid words. A word forgotten three times within six weeks is kept close to similar words (alike in sound, sound component, character or meaning) that are also in the day's review.",
      rows:[
       {type:"stepper",t:"Words a day",s:"The most today’s review offers, in each mode",min:20,max:300,step:10,
        get:()=>SET.dayCap,set:v=>{SET.dayCap=v;saveSettings();markDailyChanged("Daily review");}},
-      {type:"stepper",t:"Extra words",s:"Added when fewer words than that are due, up to this many",min:0,max:100,step:5,
-       get:()=>SET.extraWords,set:v=>{SET.extraWords=v;saveSettings();markDailyChanged("Daily review");}},
+      {type:"choice",t:"Extra words",s:"Words added that aren't due yet: up to as many as are due, and no more than this share of your other Solid words",
+       val:()=>SET.extraPct?SET.extraPct+"%":"None",
+       opts:[0,10,15,20,25,30,40,50].map(n=>({v:n,label:n?n+"% of other Solid words"+(n===25?" (default)":""):"None"})),
+       get:()=>SET.extraPct,set:v=>{SET.extraPct=v;saveSettings();markDailyChanged("Daily review");}},
       {type:"choice",t:"Interval growth",s:"Each time you recall a word, its next review waits this many times longer. Changing it rescales the intervals your words have now",
        val:()=>"×"+SET.growth,
        opts:[1.2,1.3,1.5,1.75,2,2.5].map(g=>({v:g,label:"×"+g+(g===1.5?" (default)":"")})),
@@ -9024,43 +9051,163 @@ function bindZiJumps(card){
 }
 
 /* ---------- "Mixed up with…?" after a Solid word is forgotten ----------
-   The card stays put: the rating buttons give way to a short question, and
-   the session moves on when you pick a word or tap Next. */
+   The card stays put: the rating buttons give way to a short question.
+   1. Which character went wrong? (skipped for one-character words)
+   2. Characters that sound like it (same syllable, same tone first; in reading
+      also look-alikes), each with a word you know that uses it.
+   Or search for the word by English, pinyin or characters. The session moves
+   on when you pick one or tap None. */
 let mixHold=null;
+/* the reading of each character in a word, from the word's own pinyin (so 行 in
+   银行 is háng); falls back to the character's usual reading */
+let SYL=null;
+function sylSet(){
+  if(SYL)return SYL;
+  SYL=new Set();
+  const add=p=>String(p||"").split(/[\s,;/]+/).forEach(x=>{const t=toneless(x);if(t&&t.length<=6)SYL.add(t);});
+  Object.keys(CH).forEach(c=>add(CH[c][0]));Object.keys(CHX).forEach(c=>add(CHX[c][0]));
+  ["r","er","ei","yo","o"].forEach(x=>SYL.add(x));
+  return SYL;
+}
+const RD_CACHE={};
+function charReadings(hz,py){
+  const key=hz+"|"+py;if(RD_CACHE[key])return RD_CACHE[key];
+  const chars=[...hz].filter(c=>/\p{Script=Han}/u.test(c));
+  const fall=chars.map(c=>{const i=chInfo(c);return i&&i[0]?String(i[0]).split(/[\s,;/]+/)[0]:"";});
+  const first=String(py||"").split(" / ")[0];
+  const letters=[],marks=[],cut=new Set();
+  for(const ch of first.normalize("NFC")){const t=toneless(ch);if(t){letters.push(t);marks.push(ch);}else if(letters.length)cut.add(letters.length);}
+  const t=letters.join(""),S=sylSet(),n=chars.length;
+  const crosses=(a,b)=>{for(let k=a+1;k<b;k++)if(cut.has(k))return true;return false;};   /* Xī'ān, not Xīa'n */
+  /* split into exactly n syllables, longest first */
+  const memo={};
+  const split=(pos,k)=>{
+    const m=pos+"|"+k;if(m in memo)return memo[m];
+    let res=null;
+    if(k===0)res=pos===t.length?[]:null;
+    else for(let L=Math.min(6,t.length-pos);L>=1&&!res;L--){
+      if(S.has(t.slice(pos,pos+L))&&!crosses(pos,pos+L)){const rest=split(pos+L,k-1);if(rest)res=[[pos,pos+L]].concat(rest);}
+    }
+    return (memo[m]=res);
+  };
+  const sp=n&&t?split(0,n):null;
+  const out=sp?sp.map(([a,b])=>marks.slice(a,b).join("")):fall;
+  return (RD_CACHE[key]=out);
+}
+function toneNum(r){
+  const d=String(r||"").normalize("NFD");
+  return /̄/.test(d)?1:/́/.test(d)?2:/̌/.test(d)?3:/̀/.test(d)?4:5;
+}
+function rcconf(md){
+  store.cconf=store.cconf||{reading:{},writing:{}};
+  store.cconf[md]=store.cconf[md]||{};
+  return store.cconf[md];
+}
+function recordCharConfusion(md,a,b){
+  if(!a||!b||a===b)return;
+  const C=rcconf(md);
+  [[a,b],[b,a]].forEach(([x,y])=>{C[x]=C[x]||[];if(C[x].indexOf(y)<0)C[x].push(y);});
+  simCache={};saveStore();
+}
+/* characters you might have written (or read) instead of c, best first, each
+   with a word that uses it — one you've studied when there is one */
+function soundAlikes(hz,c,rc,md,n){
+  n=n||8;
+  const R=rmap(md),s0=toneless(rc),t0=toneNum(rc);
+  const sndOf=x=>new Set(zparts(x).filter(p=>p.r.indexOf("s")>=0).map(p=>p.c));
+  const cSnd=sndOf(c);
+  const pool=new Set(studiedWords(md));
+  V.forEach(v=>pool.add(v[0]));Object.keys(customWords()).forEach(w=>pool.add(w));
+  pool.delete(hz);
+  const myChars=new Set([...hz]);
+  const best={};
+  pool.forEach(w=>{
+    const e=wordEntry(w);if(!e)return;
+    const chars=[...w].filter(x=>/\p{Script=Han}/u.test(x));
+    if(chars.indexOf(c)>=0)return;                 /* the same character isn't a mix-up */
+    const rds=charReadings(w,e[1]);
+    chars.forEach((x,i)=>{
+      const rx=rds[i]||"";let sc=0;
+      if(rx&&toneless(rx)===s0)sc=2+(toneNum(rx)===t0?1:0);
+      else if([...sndOf(x)].some(p=>cSnd.has(p)))sc=1.2;           /* 请 / 情 */
+      if(sc<1)return;
+      const studied=!!R[w];
+      const fit=sc+(studied?0.6:0)+(R[w]==="s"?0.2:0)+(chars.some(y=>y!==x&&myChars.has(y))?0.3:0)+(chars.length===myChars.size?0.1:0)-(chars.length>3?0.2:0);
+      if(!best[x]||fit>best[x].fit)best[x]={x,rx,w,fit,sc,studied};
+    });
+  });
+  /* same sound and tone first, then same sound, then shared sound component; within each, words you know */
+  return Object.values(best).sort((a,b)=>b.sc-a.sc||b.fit-a.fit).slice(0,n);
+}
 function showMixupOnCard(hz,md){
   const card=$("#card");
   if(!card||!deck[idx]||deck[idx][0]!==hz)return false;
   mixHold={hz,md,idx};
   const ans=card.querySelector(".answers");if(ans)ans.style.display="none";
   const old=card.querySelector("#mixup");if(old)old.remove();
-  const cands=partnersOf(hz,md,4);
-  const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
   const last=idx+1>=deck.length;
+  const e=wordEntry(hz)||[hz,"",""];
+  const chars=[...hz].filter(c=>/\p{Script=Han}/u.test(c));
+  const rds=charReadings(hz,e[1]);
   const el=document.createElement("div");
   el.className="mixup";el.id="mixup";
-  el.innerHTML=`<span class="mx-q">Did you mix up <b>${esc(hz)}</b> with another word?</span>`+
-    cands.map(p=>`<button class="mx-c" data-p="${esc(p.hz)}">${esc(p.hz)}</button>`).join("")+
-    `<button class="mx-c mx-other">Other…</button>`+
-    `<button class="mx-next">None — ${last?"finish":"next card ›"}</button>`;
   (ans&&ans.parentNode?ans.parentNode:card.querySelector("#face-back")||card).insertBefore(el,ans?ans.nextSibling:null);
   const go=()=>{if(mixHold&&mixHold.idx===idx){mixHold=null;advanceCard();}};
-  /* the answer goes in the history too, "none" included: k:"mix", p = the word or "" */
-  const note=p=>{try{logEvent({t:Date.now(),k:"mix",w:hz,m:md==="reading"?"r":"w",p:p||"",x:reviewing||""});}catch(e){}};
-  const done=p=>{
-    recordConfusion(md,hz,p);note(p);
-    el.innerHTML=`<span class="mx-q">✓ Noted: <b>${esc(hz)}</b> and <b>${esc(p)}</b> will be kept close together in reviews.</span>`;
-    setTimeout(go,900);
+  /* the answer goes in the history too, "none" included: k:"mix", p = the word or "",
+     c / cx = the character that went wrong and the one it was mixed up with */
+  const note=(p,c,cx)=>{try{logEvent({t:Date.now(),k:"mix",w:hz,m:md==="reading"?"r":"w",p:p||"",c:c||"",cx:cx||"",x:reviewing||""});}catch(er){}};
+  const done=(p,c,cx)=>{
+    recordConfusion(md,hz,p);
+    if(c&&cx)recordCharConfusion(md,c,cx);
+    note(p,c,cx);
+    el.innerHTML=`<span class="mx-q">✓ Noted: ${c&&cx?`<b>${esc(c)}</b> mixed up with <b>${esc(cx)}</b>. `:""}<b>${esc(hz)}</b> and <b>${esc(p)}</b> will be kept close together in reviews.</span>`;
+    setTimeout(go,1100);
   };
-  el.querySelectorAll(".mx-c[data-p]").forEach(b=>b.onclick=()=>done(b.dataset.p));
-  el.querySelector(".mx-other").onclick=async()=>{
-    const txt=await showPrompt("Mixed up "+hz+" with…","Type the word in characters, as it appears in the app.","","");
-    if(txt==null)return;
-    const w=String(txt).trim();
-    if(w&&w!==hz&&wordEntry(w))done(w);
-    else await showDialog("Not found","That word isn’t in your studied words. Type it in characters, exactly as it appears in the app.",[{label:"OK",value:1,kind:"safe"}]);
+  const noneBtn=`<button class="mx-next">None — ${last?"finish":"next card ›"}</button>`;
+  const bind=()=>{
+    const nb=el.querySelector(".mx-next");if(nb)nb.onclick=()=>{note("");go();};
+    el.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>show(b.dataset.step,b.dataset.i));
   };
-  el.querySelector(".mx-next").onclick=()=>{note("");go();};
-  try{el.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(e){}
+  let cur=0;
+  function show(step,i){
+    if(step==="char"){
+      el.innerHTML=`<span class="mx-q">Which character did you get wrong?</span>
+        <div class="mx-chars">${chars.map((c,k)=>`<button class="mx-big" data-step="alike" data-i="${k}">${esc(c)}<small>${esc(rds[k]||"")}</small></button>`).join("")}</div>
+        <div class="mx-links"><button class="mx-link" data-step="search">A different word…</button></div>${noneBtn}`;
+    }else if(step==="alike"){
+      cur=i==null?cur:+i;
+      const c=chars[cur],rc=rds[cur]||"";
+      const al=soundAlikes(hz,c,rc,md,8);
+      el.innerHTML=`<span class="mx-q">Mixed up <b>${esc(c)}</b> ${esc(rc)} with…</span>
+        ${al.length?`<div class="mx-alikes">${al.map(a=>`<button class="mx-al" data-x="${esc(a.x)}" data-w="${esc(a.w)}"><b>${esc(a.x)}</b><small>${esc(a.rx)} · ${esc(a.w)}</small></button>`).join("")}</div>`
+          :`<span class="mx-none">No characters among your words sound like ${esc(c)}.</span>`}
+        <div class="mx-links">${chars.length>1?`<button class="mx-link" data-step="char">‹ Other character</button>`:""}<button class="mx-link" data-step="search">Search for the word…</button></div>${noneBtn}`;
+      el.querySelectorAll(".mx-al").forEach(b=>b.onclick=()=>done(b.dataset.w,c,b.dataset.x));
+    }else if(step==="search"){
+      el.innerHTML=`<span class="mx-q">Mixed up <b>${esc(hz)}</b> with…</span>
+        <input class="mx-search" type="search" placeholder="English, pinyin or characters" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div class="mx-hits"></div>
+        <div class="mx-links"><button class="mx-link" data-step="${chars.length>1?"char":"alike"}">‹ Back</button></div>${noneBtn}`;
+      const inp=el.querySelector(".mx-search"),box=el.querySelector(".mx-hits"),R=rmap(md);
+      let tm=null;
+      const run=()=>{
+        const q=inp.value.trim();
+        if(!q){box.innerHTML="";return;}
+        const hits=searchAll(q).map(h=>h.hz).filter(w=>w!==hz&&wordEntry(w));
+        const ranked=hits.filter(w=>R[w]).concat(hits.filter(w=>!R[w])).slice(0,8);
+        box.innerHTML=ranked.length?ranked.map(w=>{const v=wordEntry(w);return `<button class="mx-hit" data-p="${esc(w)}"><span class="h">${esc(w)}</span><span class="p">${esc(v[1])}</span><span class="e">${esc(v[2])}</span></button>`;}).join("")
+          :`<span class="mx-none">No words in the app match “${esc(q)}”.</span>`;
+        box.querySelectorAll(".mx-hit").forEach(b=>b.onclick=()=>done(b.dataset.p));
+      };
+      inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(run,150);};
+      inp.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();clearTimeout(tm);run();const f=box.querySelector(".mx-hit");if(f)f.focus();}};
+      setTimeout(()=>{try{inp.focus();}catch(er){}},50);
+    }
+    bind();
+    try{el.scrollIntoView({block:"nearest",behavior:"smooth"});}catch(er){}
+  }
+  show(chars.length>1?"char":"alike",0);
   return true;
 }
 function readingBack(hz,py,en){
