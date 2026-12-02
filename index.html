@@ -6150,13 +6150,13 @@ document.addEventListener("visibilitychange",()=>{
 /* Every user-tunable lives here so new options only need a DEFAULTS entry and
    a row in the settings spec below. shuffle/mode/voice keep their own live
    globals (used all over) and are folded in whenever settings are saved. */
-const APP_VERSION="1.40";
+const APP_VERSION="1.42";
 const DEFAULTS={
   shuffle:true,
   mode:"reading",
   voice:null,
   dayCap:100,                   // today's review: at most this many words a day, per mode
-  extraPct:25,                  // extras: up to as many as are due, and at most this % of your other Solid words
+  extraPct:25,                  // extras make up at most this % of today's list
   growth:1.5,                   // each recall multiplies a word's interval by this
   hsk:3,                        // which HSK word lists fill the decks: 3 (2025 syllabus) or 2 (2012); settings saved before 1.38 mean 2
   newDaily:1,                   // a newly Solid word is checked on this many days in a row before its gap grows
@@ -6626,15 +6626,15 @@ function buildDaily(md,keep,keepMeta){
   const room=Math.max(0,cap-keep.length);
   const due=dueAll.slice(0,room);
   const inList=new Set(due);
-  /* Extras: up to as many as are due (n), at most extraPct of your other
-     Solid words, and never past the day's total. On a rebuild part-way through
-     the day, words already reviewed count: due ones toward n, extras toward the
-     allowance, and every Solid one toward "your Solid words". */
+  /* Extras: at most extraPct of today's list (due + extras), and never past
+     the day's total. With n due, that is extras ≤ n × pct ÷ (1 − pct): at 25%,
+     a third of the due count (66 due → 22 extras, 88 in all; 6 due → 2).
+     On a rebuild part-way through the day, words already reviewed count: due
+     ones toward n, extras toward the allowance. */
   const keptDue=keep.filter(hz=>keepMeta[hz]&&keepMeta[hz][0]==="due").length;
   const keptExtra=keep.filter(hz=>keepMeta[hz]&&keepMeta[hz][0]!=="due").length;
   const nDue=due.length+keptDue;
-  const others=solid.length+keep.filter(hz=>R[hz]==="s").length-dueAll.length-keptDue;
-  const allowance=Math.min(nDue,Math.floor(pct*Math.max(0,others)));
+  const allowance=pct>=1?Infinity:Math.floor(nDue*pct/(1-pct)+1e-9);
   let extraN=Math.max(0,Math.min(allowance-keptExtra,room-due.length));
   const meta={};
   keep.forEach(hz=>{if(keepMeta[hz])meta[hz]=keepMeta[hz];});
@@ -7457,10 +7457,6 @@ function renderHome(){
   const later=Math.max(0,(recT.nd||0)-recT.w.filter(hz=>recT.m&&recT.m[hz]&&recT.m[hz][0]==="due").length);
   const pl=(n,one,many)=>n===1?one:many;
   const mixLine=`<div class="from">${kinds.due} due${kinds.extra?` · ${kinds.extra} extra`:""}</div>`;
-  /* words reviewed earlier today count toward the day's total, which is why
-     a late rebuild can leave little or no room for extras */
-  const doneT=(recT.done||[]).length,capT=SET.dayCap||100;
-  const doneLine=doneT&&dueTotal?`<div class="from">${doneT} already reviewed today count toward the ${capT} a day${kinds.extra||recT.w.length<capT?"":", so there is no room for extras"}.</div>`:"";
   const laterLine=later?`<div class="from">${later} more ${pl(later,"is","are")} due and will come first tomorrow.</div>`:"";
   if(dueTotal){
     const t=document.createElement("div");
@@ -7468,7 +7464,7 @@ function renderHome(){
     t.innerHTML=`<div class="lab">Today</div>
       <div class="big"><b>${dueTotal}</b><span>word${dueTotal===1?"":"s"} for review</span></div>
       <div class="from">${parts.map(p=>`${esc(p.label)} · ${p.words.length}`).join(" &nbsp;·&nbsp; ")}</div>
-      ${mixLine}${doneLine}${laterLine}
+      ${mixLine}${laterLine}
       <button class="go" id="today-go">Start today’s review</button>`;
     wrap.appendChild(t);
   }else if(anyScheduled){
@@ -8530,13 +8526,13 @@ function settingsSpec(){
       {type:"toggle",t:"Show review history on cards",s:"The “3 reviews · 5d ago” note on the front of each card",
        get:()=>SET.showStats,set:v=>{SET.showStats=v;saveSettings();}}
     ]},
-    {title:"Daily review",daily:true,note:"Each Solid word comes back when its interval is up. Recalling it stretches the interval by the growth factor; forgetting it halves the interval. A newly learned word starts at 1 day: 1, 2, 3, 5, 8, 12 days and so on. Gaps are whole days, rounded up, so even a small growth factor moves on a day at a time (×1.2: 1, 2, 3, 4, 5, 6, 8, 10, 12, 15…). Reviewing a word before it is due moves its interval part of the way. If fewer words are due than the daily limit, extras are added from words at least halfway to their due date: no more than are due, and no more than the Extra words share of your other Solid words. A word forgotten three times within six weeks is kept close to similar words (alike in sound, sound component, character or meaning) that are also in the day's review.",
+    {title:"Daily review",daily:true,note:"Each Solid word comes back when its interval is up. Recalling it stretches the interval by the growth factor; forgetting it halves the interval. A newly learned word starts at 1 day: 1, 2, 3, 5, 8, 12 days and so on. Gaps are whole days, rounded up, so even a small growth factor moves on a day at a time (×1.2: 1, 2, 3, 4, 5, 6, 8, 10, 12, 15…). Reviewing a word before it is due moves its interval part of the way. If fewer words are due than the daily limit, extras are added from words at least halfway to their due date, making up no more than the Extra words share of the day's list. A word forgotten three times within six weeks is kept close to similar words (alike in sound, sound component, character or meaning) that are also in the day's review.",
      rows:[
       {type:"stepper",t:"Words a day",s:"The most today’s review offers, in each mode",min:20,max:300,step:10,
        get:()=>SET.dayCap,set:v=>{SET.dayCap=v;saveSettings();markDailyChanged("Daily review");}},
-      {type:"choice",t:"Extra words",s:"Words added that aren't due yet: up to as many as are due, and no more than this share of your other Solid words",
+      {type:"choice",t:"Extra words",s:"Words added that aren't due yet, as the most they can be of today's list",
        val:()=>SET.extraPct?SET.extraPct+"%":"None",
-       opts:[0,10,15,20,25,30,40,50].map(n=>({v:n,label:n?n+"% of other Solid words"+(n===25?" (default)":""):"None"})),
+       opts:[0,10,15,20,25,30,40,50].map(n=>({v:n,label:n?"Up to "+n+"% of the list"+(n===25?" (default)":""):"None"})),
        get:()=>SET.extraPct,set:v=>{SET.extraPct=v;saveSettings();markDailyChanged("Daily review");}},
       {type:"choice",t:"Interval growth",s:"Each time you recall a word, its next review waits this many times longer. Changing it rescales the intervals your words have now",
        val:()=>"×"+SET.growth,
