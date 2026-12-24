@@ -266,6 +266,52 @@ body{
   color:var(--ink);font-size:17px;line-height:1;cursor:pointer;padding:0}
 .set-step button:disabled{opacity:.35;cursor:default}
 .set-step .n{min-width:30px;text-align:center;font-size:14px;font-weight:700;color:var(--ink)}
+.tx-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 13px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font-family:var(--ui-font)}
+.tx-row .n{flex:0 0 20px;font-size:13px;color:var(--sand);text-align:right}
+.tx-row .mid{flex:1;min-width:0}
+.tx-row .zh{display:block;font-family:var(--hanzi-font);font-size:20px;line-height:1.35}
+.tx-row .en{display:block;font-size:12px;color:var(--sand);margin-top:1px}
+.tx-row .st{flex:0 0 auto;font-size:12px;font-weight:600;color:var(--cinnabar)}
+.tx-row .st.done{color:var(--jade)}
+.tx-row.locked .zh{opacity:.55}.tx-row.locked .st{color:var(--sand);font-weight:400}
+.tx-bar{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;color:var(--sand)}
+.tx-bar .tx-seg{flex:1;margin-top:0}.tx-seg button{padding:8px 0;font-size:13px}
+.tx-title{font-family:var(--hanzi-font);font-size:32px;font-weight:400;line-height:1.5;margin:18px 0 6px;color:var(--ink)}
+.tx-all{border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;padding:8px 15px;cursor:pointer}
+.tx-para{margin-top:16px;padding-left:10px;margin-left:-13px;border-left:3px solid transparent}
+.tx-para.now{border-left-color:var(--cinnabar)}
+.tx-sp{font-family:var(--hanzi-font);font-size:17px;color:var(--cinnabar);line-height:1.6}
+.tx-zh{font-family:var(--hanzi-font);font-size:28px;line-height:1.7;color:var(--ink)}
+.tx-zh ruby,.tx-title ruby,.tx-sp ruby,.tx-opts ruby{ruby-align:center}
+.py-on .tx-zh{line-height:2.15}.py-on .tx-sp{line-height:2.2;margin-bottom:4px}.py-on .tx-opts button{line-height:2;padding-top:10px}
+.tx-zh rt,.tx-title rt,.tx-sp rt,.tx-opts rt{font-family:Georgia,serif;font-size:13px;line-height:1.2;color:var(--cinnabar);padding:0 2px;user-select:none}
+.tx-w{cursor:pointer;border-radius:5px;white-space:nowrap}
+.tx-w.ex{text-decoration:underline;text-decoration-color:var(--cinnabar-soft);text-decoration-thickness:2px;text-underline-offset:5px}
+.tx-w.sel{background:#F3E3C6}
+.tx-tools{display:flex;gap:16px;margin-top:2px}
+.tx-tools button{border:none;background:none;padding:6px 0;font-size:13px;font-weight:600;color:var(--sand);cursor:pointer}
+.tx-tools button.on{color:var(--cinnabar)}
+.tx-en{font-size:15px;line-height:1.5;color:var(--ink);opacity:.8;margin-top:2px}
+.tx-q{margin:4px 0 18px}
+.tx-zh.q{font-size:24px}
+.tx-opts{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.tx-opts button{text-align:left;font-family:var(--hanzi-font);font-size:21px;line-height:1.5;padding:7px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.tx-opts button.right{border-color:var(--jade);background:#E6F1EC;color:var(--jade)}
+.tx-opts button.right::after{content:" ✓"}
+.tx-opts button.wrong{border-color:var(--cinnabar-soft);color:var(--sand)}
+.tx-opts button.wrong::after{content:" ✗"}
+.tx-done,.tx-next{display:block;width:100%;padding:13px 0;margin-top:10px;border-radius:11px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.tx-done.on{background:var(--card);border-color:var(--jade);color:var(--jade)}
+.tx-next{background:var(--card);color:var(--ink)}
+.tx-pop{position:absolute;z-index:40;width:min(290px,calc(100vw - 20px));background:var(--card);border:1px solid var(--line);border-radius:13px;box-shadow:0 10px 30px rgba(38,35,30,.22);padding:12px 14px}
+.tx-pop .h{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.tx-pop .h b{font-family:var(--hanzi-font);font-size:28px;font-weight:400;line-height:1.2}
+.tx-pop .py{font-family:Georgia,serif;font-size:16px;color:var(--cinnabar)}
+.tx-pop .say{margin-left:auto;border:none;background:none;font-size:19px;cursor:pointer;padding:4px}
+.tx-pop .e{font-size:15px;line-height:1.4;margin-top:4px}
+.tx-pop .r{font-size:12px;color:var(--sand);margin-top:6px}
+.tx-pop .b{display:flex;gap:8px;margin-top:10px}
+.tx-pop .b button{flex:1;padding:9px 0;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
 .set-note{font-size:11.5px;color:var(--sand);line-height:1.5;margin:8px 3px 0}
 .set-pending{display:none}
 .set-pending.on,.set-pending.done{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 11px;
@@ -523,6 +569,16 @@ body{
   </div>
   <div id="add-note" class="set-note"></div>
   <div id="add-results"></div>
+</div>
+
+<!-- ================= READING TEXTS ================= -->
+<div class="screen" id="scr-texts">
+  <div class="set-head"><button id="texts-back" aria-label="Back to home">‹</button><h2 id="texts-title">Texts</h2></div>
+  <div id="texts-body"></div>
+</div>
+<div class="screen" id="scr-text">
+  <div class="set-head"><button id="text-back" aria-label="Back to the texts">‹</button><h2 id="text-title">Text</h2></div>
+  <div id="text-body"></div>
 </div>
 
 <!-- ================= SETTINGS ================= -->
@@ -1464,7 +1520,7 @@ const V2=[
 ["交流","jiāo liú","to exchange; exchange",4],
 ["交通","jiāo tōng","to be connected; traffic",4],
 ["骄傲","jiāo ào","pride; arrogance",4],
-["饺子","jiǎo zi","dumpling; pot-sticker",4],
+["饺子","jiǎozi","dumpling; pot-sticker",4],
 ["教授","jiào shòu","professor; to instruct",4],
 ["教育","jiào yù","to educate; to teach",4],
 ["接受","jiē shòu","to accept; to receive",4],
@@ -6150,7 +6206,7 @@ document.addEventListener("visibilitychange",()=>{
 /* Every user-tunable lives here so new options only need a DEFAULTS entry and
    a row in the settings spec below. shuffle/mode/voice keep their own live
    globals (used all over) and are folded in whenever settings are saved. */
-const APP_VERSION="1.42";
+const APP_VERSION="1.44";
 const DEFAULTS={
   shuffle:true,
   mode:"reading",
@@ -6159,6 +6215,7 @@ const DEFAULTS={
   extraPct:25,                  // extras make up at most this % of today's list
   growth:1.5,                   // each recall multiplies a word's interval by this
   hsk:3,                        // which HSK word lists fill the decks: 3 (2025 syllabus) or 2 (2012); settings saved before 1.38 mean 2
+  txPy:1,                       // pinyin in reading texts: 0 off, 1 above words not Solid in reading, 2 all
   newDaily:1,                   // a newly Solid word is checked on this many days in a row before its gap grows
   listSort:"added",             // how the list editor was last ordered
   lastList:null,                // the list a shared word was last added to
@@ -6182,6 +6239,7 @@ function applySettings(o){
   SET.extraPct=(typeof o.extraPct==="number"&&o.extraPct>=0&&o.extraPct<=100)?Math.round(o.extraPct):d.extraPct;
   SET.growth=(typeof o.growth==="number"&&o.growth>=1.1&&o.growth<=3)?Math.round(o.growth*100)/100:d.growth;
   SET.hsk=(o.hsk===2||o.hsk===3)?o.hsk:2;   /* no choice saved yet: you were using HSK 2.0 */
+  SET.txPy=(o.txPy===0||o.txPy===1||o.txPy===2)?o.txPy:d.txPy;
   SET.newDaily=(typeof o.newDaily==="number"&&o.newDaily>=1&&o.newDaily<=7)?Math.round(o.newDaily):d.newDaily;
   SET.maxGap=(typeof o.maxGap==="number"&&o.maxGap>=0&&o.maxGap<=365)?Math.round(o.maxGap):d.maxGap;
   SET.gradDays=Array.isArray(o.gradDays)
@@ -7413,7 +7471,12 @@ function renderStats(){
       ${chartBody(md,"dem",demRows,esc)}
       <div class="set-note">Every word that has been Solid in ${mdName}, whatever its rating now, by how many times it was forgotten after being marked Solid (rated Tentative or Not learned), counted from when the app began recording this. Today's review already brings forgotten words back sooner; this is for going over them on purpose.</div>
     </div>`;
-  body.querySelectorAll("#st-seg button").forEach(b=>b.onclick=()=>{statsMode=b.dataset.md;renderStats();});
+  body.querySelectorAll("#st-seg button").forEach(b=>b.onclick=()=>{
+    /* the home screen follows, so leaving Progress lands on the same mode */
+    statsMode=homeMode=b.dataset.md;
+    persist.set("hsk-mode",homeMode);saveSettings();
+    renderHome();renderStats();
+  });
   body.querySelectorAll(".dur-bar .dseg").forEach(b=>b.onclick=()=>{
     const key=b.dataset.chart;
     statsSel[key]={md,lv:b.dataset.lv,band:b.dataset.band};
@@ -7560,6 +7623,8 @@ function renderHome(){
     b.onclick=()=>{SET.showAll=!SET.showAll;saveSettings();renderHome();};
     wrap.appendChild(b);
   }
+
+  renderTextsHome(wrap,section);
 
   /* ---- wiring ---- */
   const go=$("#today-go");
@@ -8865,7 +8930,7 @@ function endSession(){
   /* "Go again" reruns a deck pass; the at-risk, today's-review and chart
      sessions have no deck behind them, and their words have just been handled */
   const again=$("#done-again");
-  if(again)again.style.display=(reviewing==="a"||reviewing==="tw"||reviewing==="x"||reviewing==="g"||reviewing==="l"||reviewing==="c"||reviewing==="f")?"none":"";
+  if(again)again.style.display=(reviewing==="a"||reviewing==="tw"||reviewing==="x"||reviewing==="g"||reviewing==="l"||reviewing==="c"||reviewing==="f"||reviewing==="v")?"none":"";
   show("scr-done");
 }
 
@@ -9675,6 +9740,273 @@ function placeRepeat(){
   pad(given);pad(snap);pad(rep);
   deck.splice(idx,0,q.entry);given.splice(idx,0,undefined);snap.splice(idx,0,undefined);rep.splice(idx,0,{step:q.step});
 }
+
+/* ==TEXTS-BEGIN== written for Wengu, HSK 3.0 levels; built from texts/l*.txt */
+const TEXTS=[
+{"id":"1-1","lv":1,"k":"s","t":[["我"],["的"],["家"]],"en":"My family","p":[[null,[["我"],["叫"],["小雨"],"，",["今年"],["九"],["岁"],"，",["是"],["小学生"],"。",["我"],["家"],["有"],["六"],["口"],["人"],"：",["爸爸"],"、",["妈妈"],"、",["哥哥"],"、",["姐姐"],"、",["弟弟"],["和"],["我"],"。"],"My name is Xiaoyu. I'm nine years old and in primary school. There are six people in my family: my dad, my mom, my older brother, my older sister, my younger brother and me."],[null,[["爸爸"],["是"],["医生"],"，",["在"],["医院"],["工作"],"。",["他"],["非常"],["忙"],"，",["星期天"],["也"],["上班"],"。",["妈妈"],["是"],["中学"],["老师"],"，",["她"],["的"],["学生"],["都"],["很"],["喜欢"],["她"],"。"],"Dad is a doctor and works at a hospital. He is very busy and even works on Sundays. Mom is a middle school teacher, and all her students like her a lot."],[null,[["哥哥"],["二十","èrshí","20"],["岁"],"，",["是"],["大学生"],"，",["在"],["北京"],["上"],["大学"],"。",["姐姐"],["是"],["中学生"],"，",["她"],["爱"],["唱"],["歌"],"，",["唱"],["得"],["很"],["好听"],"。",["弟弟"],["四"],["岁"],"，",["还"],["没有"],["上学"],"。"],"My older brother is twenty. He is a university student in Beijing. My older sister is in middle school. She loves to sing, and she sings beautifully. My younger brother is four and hasn't started school yet."],[null,[["我们"],["家"],["还"],["有"],["一","yì"],["只","zhī","(measure word for animals)"],["小"],["狗"],["和"],["两"],["只","zhī","(measure word for animals)"],["猫"],"。",["狗"],["爱"],["玩"],"，",["猫"],["爱"],["睡觉"],"。",["它们"],["也"],["是"],["我"],["的"],["家人"],"！"],"We also have a little dog and two cats. The dog loves to play, and the cats love to sleep. They are my family too!"]],"q":[[[["小雨"],["的"],["妈妈"],["在"],["哪儿"],["工作"],"？"],[[["学校"]],[["医院"]],[["大学"]]],0],[[["弟弟"],["上学"],["了"],["吗"],"？"],[[["没有"]],[["上"],["小学"],["了"]],[["上"],["中学"],["了"]]],0]],"g":{"小雨":["Xiǎoyǔ","Xiaoyu (a name)"],"北京":["Běijīng","Beijing"],"得":["de","(links a verb to how it is done)"]},"w":["一","上","上学","上班","两","中学","中学生","九","也","了","二","人","今年","他","六","医生","医院","十","口","只","叫","吗","和","哥哥","哪儿","唱","喜欢","四","在","大学","大学生","她","好听","妈妈","姐姐","学校","学生","它们","家","家人","小","小学","小学生","岁","工作","弟弟","很","忙","我","我们","星期天","是","有","歌","没有","爱","爸爸","狗","猫","玩","的","睡觉","老师","还","都","非常"]},
+{"id":"1-2","lv":1,"k":"d","t":[["新"],["同学"]],"en":"A new classmate","p":[[["李明"],[["你好"],"！",["我"],["叫"],["李明"],"。",["你"],["叫"],["什么"],["名字"],"？"],"Hello! I'm Li Ming. What's your name?"],[["安娜"],[["你好"],"！",["我"],["叫"],["安娜"],"。",["认识"],["你"],["很"],["高兴"],"。"],"Hello! I'm Anna. Nice to meet you."],[["李明"],[["认识"],["你"],["我"],["也"],["很"],["高兴"],"。",["你"],["是"],["哪"],["国"],["人"],"？"],"Nice to meet you too. What country are you from?"],[["安娜"],[["我"],["是"],["美国"],["人"],"。",["你"],["是"],["中国"],["人"],["吗"],"？"],"I'm American. Are you Chinese?"],[["李明"],[["对"],"，",["我"],["是"],["中国"],["人"],"。",["你"],["的"],["汉语"],["真"],["好"],"！",["你"],["学"],["了"],["几"],["年"],"？"],"Yes, I'm Chinese. Your Chinese is really good! How many years have you studied it?"],[["安娜"],[["三"],["年"],"。",["我"],["会"],["说"],["一些"],["汉语"],"，",["也"],["会"],["写"],["一点儿"],["汉字"],"。"],"Three years. I can speak some Chinese, and I can write a few characters too."],[["李明"],[["你们"],["国家"],["学习"],["中文"],["的"],["人"],["多"],["吗"],"？"],"Are there many people studying Chinese in your country?"],[["安娜"],[["很"],["多"],"。",["请问"],"，",["那边"],["那些"],["女"],["同学"],["是"],["谁"],"？"],"Yes, a lot. May I ask, who are those girls over there?"],[["李明"],[["你"],["说"],["哪些"],"？",["在"],["读书"],["的"],["那些"],["吗"],"？",["她们"],["也"],["是"],["新"],["学生"],"。"],"Which ones? The ones who are reading? They are new students too."],[["安娜"],[["那"],["两"],["个"],["男"],["同学"],["呢"],"？"],"And those two boys?"],[["李明"],[["他们"],["是"],["我"],["的"],["朋友"],"。"],"They're my friends."],[["老师"],[["同学"],["们"],"，",["上课"],["了"],"！",["有"],["问题"],"，",["请"],["下课"],["后"],["问"],"。"],"Class, it's time to start! If you have questions, please ask after class."]],"q":[[[["安娜"],["学"],["汉语"],["几"],["年"],["了"],"？"],[[["一","yì"],["年"]],[["三"],["年"]],[["四"],["年"]]],1],[[["那些"],["女"],["同学"],["在"],["做"],["什么"],"？"],[[["写"],["字"]],[["读书"]],[["唱"],["歌"]]],1]],"g":{"李明":["Lǐ Míng","Li Ming (a name)"],"安娜":["Ānnà","Anna (a name)"],"美国":["Měiguó","the United States"],"国家":["guójiā","country"]},"w":["一","一些","一点儿","三","上课","下课","两","个","中国","中文","也","了","人","什么","他们","们","会","你","你们","你好","做","写","几","叫","同学","名字","后","吗","呢","哪","哪些","唱","四","国","在","多","女","她们","好","字","学","学习","学生","对","年","很","我","新","是","有","朋友","歌","汉字","汉语","男","的","真","老师","认识","说","请","请问","读书","谁","那","那些","那边","问","问题","高兴"]},
+{"id":"1-3","lv":1,"k":"s","t":[["我"],["的"],["一","yì"],["天"]],"en":"My day","p":[[null,[["早上"],["六"],["点"],["半"],"，",["我"],["起床"],"。",["早饭"],["有"],["面包"],"、",["鸡蛋"],["和"],["牛奶"],"。",["我"],["喜欢"],["吃"],["面包"],"，",["不"],["喜欢"],["喝"],["牛奶"],"。",["七"],["点"],["四十","sìshí","40"],["分"],"，",["我"],["坐"],["爸爸"],["的"],["车"],["去"],["学校"],"。",["他"],["开车"],"，",["我"],["听"],["歌"],"。"],"I get up at half past six. Breakfast is bread, eggs and milk. I like bread, but I don't like milk. At seven forty I go to school in Dad's car. He drives and I listen to music."],[null,[["上午"],["有"],["中文"],["课"],"，",["我们"],["读"],["书"],"、",["写"],["汉字"],"。",["中午"],["十二","shí'èr","12"],["点"],"，",["大家"],["在"],["学校"],["吃"],["午饭"],"。",["有的"],["同学"],["吃"],["米饭"],"，",["有的"],["吃"],["面条儿"],"。",["有些"],["菜"],["很"],["好吃"],"，",["有些"],["菜"],["我"],["不","bú"],["爱"],["吃"],"。"],"In the morning we have Chinese class, where we read and write characters. At twelve noon everyone has lunch at school. Some students eat rice and some eat noodles. Some of the dishes are delicious, and some I don't like."],[null,[["下午"],["有"],["两"],["个"],["小时"],["的"],["课"],"，",["三"],["点"],["半"],["下课"],"。",["我"],["和"],["朋友"],["在"],["外边"],["玩"],["一下"],"，",["五"],["点"],["回"],["家"],"。"],"In the afternoon there are two hours of classes, and we finish at half past three. I play outside with my friends for a bit and go home at five."],[null,[["晚上"],["六"],["点"],"，",["妈妈"],["下班"],["了"],"。",["她"],["做"],["晚饭"],"，",["我"],["在"],["房间"],["里"],["学习"],"。",["吃"],["了"],["饭"],"，",["我们"],["看"],["一","yí"],["个"],["小时"],["电视"],"。",["九"],["点"],"，",["我"],["睡觉"],"。"],"At six in the evening Mom finishes work. She makes dinner while I study in my room. After we eat, we watch an hour of television. At nine I go to sleep."]],"q":[[[["早上"],"“",["我"],"”",["怎么"],["去"],["学校"],"？"],[[["坐"],["车"]],[["坐"],["火车"]],[["坐"],["飞机"]]],0],[["“",["我"],"”",["几"],["点"],["回"],["家"],"？"],[[["三"],["点"],["半"]],[["五"],["点"]],[["六"],["点"]]],1]],"g":{},"w":["一","一下","七","三","上午","下午","下班","下课","不","两","个","中午","中文","九","书","了","二","五","他","做","六","写","几","分","十","午饭","半","去","吃","同学","听","和","喜欢","喝","四","回","在","坐","外边","大家","天","她","好吃","妈妈","学习","学校","家","小时","开车","很","怎么","我","我们","房间","早上","早饭","晚上","晚饭","有","有些","有的","朋友","歌","汉字","火车","点","爱","爸爸","牛奶","玩","电视","的","看","睡觉","米饭","菜","读","课","起床","车","里","面包","面条儿","飞机","饭","鸡蛋"]},
+{"id":"1-4","lv":1,"k":"d","t":[["苹果"],["怎么"],["卖"],"？"],"en":"How much are the apples?","p":[[["女士"],[["你好"],"！",["请问"],"，",["苹果"],["怎么"],["卖"],"？"],"Hello! How much are the apples, please?"],[["先生"],[["您"],["好"],"！",["大"],["的"],["三"],["块"],["一","yí"],["个"],"，",["小"],["的"],["两"],["块"],["一","yí"],["个"],"。"],"Hello! The big ones are three yuan each, and the small ones are two yuan each."],[["女士"],[["有点儿"],["贵"],"。",["便宜"],["一点儿"],"，",["可以"],["吗"],"？"],"That's a bit expensive. Could you make it cheaper?"],[["先生"],[["您"],["想"],["买"],["多少"],["个"],"？"],"How many would you like to buy?"],[["女士"],[["我"],["要"],["十"],["个"],["小"],["的"],"。",["好吃"],["吗"],"？"],"I'd like ten small ones. Do they taste good?"],[["先生"],[["非常"],["好吃"],"！",["您"],["吃"],["一","yí"],["个"],"。",["不要"],["钱"],"。"],"Delicious! Have one. It's free."],[["女士"],[["谢谢"],"！",["真"],["的"],["很"],["好吃"],"。",["十"],["个"],["多少"],["钱"],"？"],"Thank you! It really is good. How much for ten?"],[["先生"],[["十五","shíwǔ","15"],["块"],"，",["怎么样"],"？"],"Fifteen yuan. How about that?"],[["女士"],[["好"],"，",["这"],["是"],["二十","èrshí","20"],["块"],"。",["你"],["这儿"],["还"],["卖"],["什么"],["水果"],"？"],"Fine. Here's twenty. What other fruit do you sell here?"],[["先生"],[["今天"],["没有"],["了"],"。",["您"],["去"],["那个"],["超市"],["看"],["一下"],"，",["那里"],["水果"],["多"],"。",["超市"],["在"],["书店"],["后边"],"。"],"Nothing else today. Have a look in that supermarket. They have lots of fruit. It's behind the bookstore."],[["女士"],[["谢谢"],["你"],"！"],"Thank you!"],[["先生"],[["不客气"],"，",["再见"],"！"],"You're welcome. Goodbye!"]],"q":[[[["一","yí"],["个"],["大"],["苹果"],["多少"],["钱"],"？"],[[["两"],["块"]],[["三"],["块"]],[["十五","shíwǔ","15"],["块"]]],1],[[["超市"],["在"],["哪里"],"？"],[[["书店"],["后边"]],[["医院"],["后边"]],[["学校"],["里"]]],0]],"g":{"后边":["hòubian","behind",1]},"w":["一","一下","一点儿","三","不客气","不要","两","个","书店","买","了","二","五","什么","今天","你","你好","便宜","先生","再见","医院","十","卖","去","可以","吃","后","吗","哪里","在","块","多","多少","大","女士","好","好吃","学校","小","很","怎么","怎么样","您","想","我","是","有点儿","水果","没有","的","看","真","苹果","要","请问","谢谢","贵","超市","边","还","这","这儿","那个","那里","里","钱","非常"]},
+{"id":"1-5","lv":1,"k":"d","t":[["看病"]],"en":"Seeing the doctor","p":[[["医生"],[["小朋友"],"，",["请"],["坐"],"。",["你"],["怎么"],["了"],"？"],"Have a seat. What's the matter?"],[["小明"],[["我"],["生病"],["了"],"。",["我"],["不"],["想"],["吃"],["饭"],"，",["也"],["不"],["想"],["说话"],"。"],"I'm sick. I don't want to eat, and I don't want to talk either."],[["医生"],[["你"],["觉得"],["冷"],["吗"],"？"],"Do you feel cold?"],[["小明"],[["有点儿"],["冷"],"。"],"A little cold."],[["妈妈"],[["昨天"],["下雨"],"，",["雨"],["很"],["大"],"。",["他"],["在"],["外边"],["玩"],["了"],["三"],["个"],["小时"],"，",["只"],["穿"],["了"],["一","yí"],["件"],["衣服"],"。"],"It rained hard yesterday. He played outside for three hours, wearing only one layer."],[["医生"],[["我"],["看"],["一下"],"。",["没事"],"，",["不","bú"],["是"],["大"],["病"],"。",["多"],["喝"],["热"],["水"],"，",["早"],["点儿"],["睡"],"。",["这"],["是"],["药"],"，",["一","yì"],["天"],["吃"],["两"],["次"],"。"],"Let me take a look. It's all right, it's nothing serious. Drink plenty of hot water and go to bed early. Here is some medicine. Take it twice a day."],[["小明"],[["医生"],"，",["我"],["明天"],["能"],["上学"],["吗"],"？"],"Doctor, can I go to school tomorrow?"],[["医生"],[["明天"],["不要"],["去"],["了"],"，",["在"],["家"],["休息"],["两"],["天"],["吧"],"。"],"Don't go tomorrow. Rest at home for a couple of days."],[["小明"],[["太"],["好"],["了"],"！"],"Great!"],[["妈妈"],[["你"],["说"],["什么"],"？"],"What did you say?"],[["小明"],[["我"],["说"],"…","…",["谢谢"],["医生"],"！"],"I said... thank you, doctor!"]],"q":[[[["昨天"],["天气"],["怎么样"],"？"],[[["下雨"],["了"]],[["很"],["热"]],[["下"],["雪"],["了"]]],0],[[["小明"],["明天"],["要"],["做"],["什么"],"？"],[[["上学"]],[["在"],["家"],["休息"]],[["去"],["外边"],["玩"]]],1]],"g":{"小明":["Xiǎomíng","Xiaoming (a name)"],"点儿":["diǎnr","a bit (short for 一点儿)"],"药":["yào","medicine"],"次":["cì","time; times"]},"w":["一","一下","三","上学","下","下雨","不","不要","两","个","也","了","什么","他","件","休息","你","做","冷","医生","去","只","吃","吗","吧","喝","在","坐","外边","多","大","天","天气","太","好","妈妈","家","小时","小朋友","很","怎么","怎么样","想","我","早","明天","昨天","是","有点儿","水","没事","热","玩","生病","病","看","看病","睡","穿","能","衣服","要","觉得","说","说话","请","谢谢","这","雨","雪","饭"]},
+{"id":"1-6","lv":1,"k":"d","t":[["你"],["在"],["哪儿"],"？"],"en":"Where are you?","p":[[["王明"],[["喂"],"，",["李红"],"，",["你"],["现在"],["忙"],["吗"],"？"],"Hello, Li Hong. Are you busy right now?"],[["李红"],[["不"],["忙"],"，",["我"],["正在"],["看"],["电视"],"。",["有"],["事"],["吗"],"？"],"No, I'm just watching TV. What's up?"],[["王明"],[["晚上"],["有"],["一","yí"],["个"],["好看"],["的"],["电影"],"，",["里边"],["的"],["歌"],["也"],["很"],["好听"],"。",["你"],["想"],["去"],["看"],["吗"],"？"],"There's a good film on tonight, and the songs in it are lovely too. Do you want to go?"],[["李红"],[["好"],"！",["是"],["几"],["点"],["的"],"？",["在"],["哪个"],["电影院"],"？"],"Sure! What time is it? Which cinema?"],[["王明"],[["七"],["点"],["的"],"，",["在"],["商店"],["那边"],["的"],["电影院"],"。",["我们"],["六"],["点"],["半"],["在"],["电影院"],["前边"],["见"],"。"],"Seven o'clock, at the cinema over by the shops. Let's meet in front of it at half past six."],[["李红"],[["知道"],["了"],"，",["我"],["坐"],["出租车"],["去"],"。"],"Got it. I'll take a taxi."],[null,["（",["六"],["点"],["四十","sìshí","40"],["分"],"，",["李红"],["给"],["王明"],["打电话"],"。","）"],"(At six forty, Li Hong phones Wang Ming.)"],[["李红"],[["喂"],"，",["我"],["到"],["了"],"，",["你"],["在"],["哪里"],"？",["我"],["没有"],["看见"],["你"],"。"],"Hello, I'm here. Where are you? I can't see you."],[["王明"],[["我"],["也"],["到"],["了"],"。",["这里"],["有"],["一","yí"],["个"],["饭店"],"，",["你"],["能"],["看见"],["吗"],"？"],"I'm here too. There's a restaurant here. Can you see it?"],[["李红"],[["我"],["这边"],["没有"],["饭店"],"，",["有"],["一","yí"],["个"],["医院"],"…","…",["对不起"],"，",["我"],["来"],["的"],["是"],["医院"],["那边"],["的"],["电影院"],"！"],"There's no restaurant here. There's a hospital... Sorry, I've come to the cinema by the hospital!"],[["王明"],[["没关系"],"，",["还"],["有"],["时间"],"，",["不"],["晚"],"，",["你"],["来"],["吧"],"！"],"Never mind. There's still time, it's not late. Come on over!"]],"q":[[[["他们"],["想"],["看"],["几"],["点"],["的"],["电影"],"？"],[[["六"],["点"],["半"]],[["六"],["点"],["四十","sìshí","40"]],[["七"],["点"]]],2],[[["李红"],["现在"],["在"],["哪儿"],"？"],[[["医院"],["那边"]],[["商店"],["那边"]],[["家"],["里"]]],0]],"g":{"王明":["Wáng Míng","Wang Ming (a name)"],"李红":["Lǐ Hóng","Li Hong (a name)"],"里边":["lǐbian","inside; in it",1],"前边":["qiánbian","in front (of)",1]},"w":["一","七","不","个","也","了","事","他们","你","六","几","出租车","分","到","前","医院","十","半","去","吗","吧","哪个","哪儿","哪里","商店","喂","四","在","坐","好","好听","好看","家","对不起","很","忙","想","我","我们","打电话","时间","是","晚","晚上","有","来","歌","正在","没关系","没有","点","现在","电影","电影院","电视","的","看","看见","知道","给","能","见","边","还","这边","这里","那边","里","饭店"]},
+{"id":"1-7","lv":1,"k":"s","t":[["爸爸"],["做"],["饺子"]],"en":"Dad makes dumplings","p":[[null,[["今天"],["是"],["星期日"],"，",["大家"],["都"],["在"],["家"],["休息"],"。",["爸爸"],["说"],"：","“",["今天"],["我"],["做饭"],"，",["我们"],["吃"],["饺子"],"！","”"],"Today is Sunday, and everyone is at home resting. Dad says, \"I'm cooking today. We're having dumplings!\""],[null,[["爸爸"],["不","bú"],["会"],["做"],["饺子"],"。",["他"],["打开"],["手机"],"，",["听"],["手机"],["里"],["的"],["人"],["说"],["怎么"],["做"],"。",["从"],["上午"],["十"],["点"],["到"],["中午"],"，",["他"],["都"],["在"],["忙"],"。",["桌子"],["上","shang","on"],"、",["椅子"],["上","shang","on"],["都"],["是"],["东西"],"，",["妈妈"],["想"],["喝"],["茶"],"，",["找"],["不","bu"],["到"],["杯子"],"。"],"Dad doesn't know how to make dumplings. He turns on his phone and listens to someone explain how to make them. From ten in the morning until noon he is busy the whole time. There are things all over the table and the chairs. Mom wants some tea, but she can't find a cup."],[null,[["我"],["问"],"：","“",["可以"],["吃"],["了"],["吗"],"？","”",["爸爸"],["说"],"：","“",["还"],["要"],["十"],["分钟"],"！","”",["一","yì"],["点"],["半"],"，",["饺子"],["来"],["了"],"。",["这些"],["饺子"],["有的"],["大"],"，",["有的"],["小"],"。",["妹妹"],["说"],"：","“",["这个"],["太"],["大"],["了"],"，",["不","bú"],["是"],["饺子"],"，",["是"],["包子"],"！","”"],"I ask, \"Can we eat now?\" Dad says, \"Ten more minutes!\" At half past one the dumplings arrive. Some are big and some are small. My younger sister says, \"This one is too big. It isn't a dumpling, it's a steamed bun!\""],[null,[["爸爸"],["问"],"：","“",["好吃"],["吗"],"？","”",["妈妈"],["说"],"：","“",["好吃"],"！",["下"],["个"],["星期"],["你"],["再"],["做"],["吧"],"。","”",["爸爸"],["喝"],["了"],["一","yì"],["口"],["茶"],"，",["说"],"：","“",["下"],["个"],["星期"],"…","…",["我们"],["去"],["饭店"],["吃"],"！","”"],"Dad asks, \"Are they good?\" Mom says, \"Delicious! Make them again next week.\" Dad takes a sip of tea and says, \"Next week... we're going to a restaurant!\""]],"q":[[[["爸爸"],["怎么"],["知道"],["做"],["饺子"],"？"],[[["问"],["妈妈"]],[["看"],["书"]],[["听"],["手机"],["里"],["的"],["人"],["说"]]],2],[[["下"],["个"],["星期"],"，",["爸爸"],["想"],["做"],["什么"],"？"],[[["再"],["做"],["饺子"]],[["去"],["饭店"],["吃"]],[["做"],["包子"]]],1]],"g":{"打开":["dǎkāi","to open; to turn on"],"从":["cóng","from"]},"w":["一","上","上午","下","不","东西","个","中午","书","了","人","什么","今天","他","休息","会","你","做","做饭","再","分钟","到","包子","十","半","去","口","可以","吃","吗","吧","听","喝","在","大","大家","太","好吃","妈妈","妹妹","家","小","忙","怎么","想","我","我们","手机","找","星期","星期日","是","有的","来","杯子","桌子","椅子","点","爸爸","的","看","知道","茶","要","说","还","这个","这些","都","里","问","饭店","饺子"]},
+{"id":"1-8","lv":1,"k":"s","t":[["下"],["雪"],["了"]],"en":"It's snowing","p":[[null,[["一月"],["八"],["日"],["早上"],"，",["我"],["听见"],["女儿"],["说"],"：","“",["下"],["雪"],["了"],"！",["下"],["雪"],["了"],"！","”",["我"],["起床"],["一","yí"],["看"],"，",["外边"],["真"],["的"],["下"],["雪"],["了"],"，",["非常"],["漂亮"],"。",["去年"],["没有"],["下"],["雪"],"，",["孩子"],["们"],["都"],["非常"],["高兴"],"。"],"On the morning of January 8, I heard my daughter say, \"It's snowing! It's snowing!\" I got up to look. It really was snowing outside, and it was beautiful. It didn't snow last year, so the children were very happy."],[null,[["白天"],"，",["我"],["的"],["儿子"],["和"],["女儿"],["在"],["外边"],["做"],["了"],["一","yí"],["个"],["雪人"],"。",["女儿"],["说"],"：","“",["它"],["没有"],["衣服"],"，",["太"],["冷"],["了"],"！","”",["她"],["回"],["家"],["找"],["了"],["一","yí"],["件"],["衣服"],["给"],["雪人"],["穿"],"。",["儿子"],["说"],"：","“",["它"],["叫"],["什么"],["名字"],"？","”",["女儿"],["说"],"：","“",["叫"],["小白"],"！","”"],"During the day my son and daughter made a snowman outside. My daughter said, \"It has no clothes. It's too cold!\" She went home, found a jacket and put it on the snowman. My son said, \"What's its name?\" \"Little White!\" she said."],[null,[["第"],["二"],["天"],"，",["天气"],["不"],["冷"],["了"],"，",["雪"],["少"],["了"],"，",["小白"],["也"],["小"],["了"],"。",["第"],["三"],["天"],"，",["小白"],["没有"],["了"],"，",["那"],["件"],["衣服"],["还"],["在"],["那儿"],"。"],"The next day it was no longer cold. There was less snow, and Little White was smaller too. On the third day Little White was gone, but the jacket was still there."],[null,[["女儿"],["问"],"：","“",["小白"],["去"],["哪儿"],["了"],"？","”",["我"],["说"],"：","“",["它"],["回"],["家"],["了"],"，",["明年"],["再"],["来"],["看"],["你们"],"。","”",["女儿"],["想"],["了"],["想"],"，",["说"],"：","“",["那"],["我们"],["明年"],["再见"],"！","”"],"My daughter asked, \"Where did Little White go?\" I said, \"He went home. He'll come back to see you next year.\" She thought about it and said, \"Then see you next year!\""]],"q":[[[["女儿"],["给"],["雪人"],["什么"],"？"],[[["一","yí"],["个"],["苹果"]],[["一","yí"],["件"],["衣服"]],[["一","yì"],["本"],["书"]]],1],[[["第"],["三"],["天"],"，",["雪人"],["怎么"],["了"],"？"],[[["没有"],["了"]],[["很"],["大"]],[["穿"],["了"],["新"],["衣服"]]],0]],"g":{"一月":["yīyuè","January",1],"雪人":["xuěrén","snowman",1],"小白":["Xiǎobái","Xiaobai, \"Little White\" (a name)"]},"w":["一","三","下","不","个","也","书","了","二","人","什么","们","件","你们","做","儿子","八","再","再见","冷","去","去年","叫","名字","听见","和","哪儿","回","在","外边","大","天","天气","太","女儿","她","孩子","它","家","小","少","很","怎么","想","我","我们","找","新","日","早上","明年","月","本","来","没有","漂亮","白天","的","看","真","穿","第","给","苹果","衣服","说","起床","还","那","那儿","都","问","雪","非常","高兴"]},
+{"id":"1-9","lv":1,"k":"s","t":[["猫"],["在"],["哪里"],"？"],"en":"Where is the cat?","p":[[null,[["我"],["有"],["一","yì"],["只","zhī","(measure word for animals)"],["猫"],"，",["名字"],["叫"],["小白"],"。",["昨天"],["晚上"],"，",["我"],["下班"],["回"],["家"],"，",["小白"],["不","bú"],["在"],["房间"],["里"],"。",["我"],["找"],["了"],["一","yí"],["个"],["晚上"],"，",["没有"],["睡觉"],"。"],"I have a cat called Xiaobai. Last night I came home from work and Xiaobai wasn't in the apartment. I looked for him all night and didn't sleep."],[null,[["早上"],"，",["我"],["问"],["了"],["住"],["在"],["这儿"],["的"],["人"],"：","“",["你们"],["看见"],["我"],["的"],["猫"],["了"],["吗"],"？","”",["他们"],["都"],["说"],["没有"],"，",["我"],["给"],["了"],["他们"],["我"],["的"],["电话"],"。",["那"],["天"],["男朋友"],["休息"],"，",["他"],["来"],["和"],["我"],["一起"],["找"],"。",["几"],["个"],["小学生"],["听见"],["了"],"，",["说"],"：","“",["我们"],["也"],["去"],["找"],["小白"],"！","”"],"In the morning I asked the people who live here, \"Have you seen my cat?\" They all said no, so I gave them my phone number. My boyfriend had the day off and came to look with me. Some primary school children heard us and said, \"We'll look for Xiaobai too!\""],[null,[["中午"],"，",["有"],["人"],["给"],["我"],["打电话"],"：","“",["喂"],"，",["您"],["好"],"！",["我"],["这里"],["是"],["饭店"],"。",["您"],["的"],["猫"],["在"],["我们"],["店"],["里"],"。","”"],"At noon someone phoned me. \"Hello! This is the restaurant. Your cat is here with us.\""],[null,[["我"],["和"],["男朋友"],["去"],["了"],["饭店"],"。",["小白"],["正在"],["椅子"],["上","shang","on"],["睡觉"],["呢"],"！",["店"],["里"],["的"],["人"],["说"],"：","“",["它"],["吃"],["了"],["很"],["多"],["东西"],"，",["真"],["能"],["吃"],"！","”",["我"],["说"],"：","“",["对不起"],"，",["它"],["吃"],["了"],["多少"],["钱"],["的"],["东西"],"？",["我"],["给"],["您"],"。","”",["他"],["说"],"：","“",["没事"],"，",["它"],["很"],["好玩儿"],"，",["我们"],["都"],["喜欢"],["它"],"。","”"],"My boyfriend and I went to the restaurant. Xiaobai was asleep on a chair! The man there said, \"He ate a lot. He really can eat!\" I said, \"I'm sorry. How much did he eat? I'll pay you.\" He said, \"It's fine. He's a lot of fun, and we all like him.\""]],"q":[[[["小白"],["是"],["什么"],"？"],[[["狗"]],[["猫"]],[["孩子"]]],1],[[["他们"],["在"],["哪里"],["看见"],["了"],["小白"],"？"],[[["学校"],["里"]],[["商店"],["里"]],[["饭店"],["里"]]],2]],"g":{"小白":["Xiǎobái","Xiaobai, \"Little White\" (a name)"],"一起":["yìqǐ","together"]},"w":["一","上","下班","不","东西","个","中午","也","了","人","什么","他","他们","休息","住","你们","几","去","只","叫","吃","名字","吗","听见","呢","和","哪里","商店","喂","喜欢","回","在","多","多少","天","好","好玩儿","学校","孩子","它","家","对不起","小学生","店","很","您","我","我们","房间","打电话","找","早上","昨天","是","晚上","有","来","椅子","正在","没事","没有","狗","猫","电话","男朋友","的","看见","真","睡觉","给","能","说","这儿","这里","那","都","里","钱","问","饭店"]},
+{"id":"1-10","lv":1,"k":"s","t":[["坐"],["火车"],["去"],["北京"]],"en":"By train to Beijing","p":[[null,[["去年"],["十月"],["三"],["号"],"，",["我"],["和"],["女朋友"],["去"],["北京"],["玩"],"。",["飞机"],["太"],["贵"],["了"],"，",["要"],["一千","yìqiān","1,000"],["零"],["五十","wǔshí","50"],["元"],"；",["火车"],["便宜"],"，",["五百","wǔbǎi","500"],["元"],"。",["我们"],["坐"],["火车"],["去"],"。"],"On October 3 last year, my girlfriend and I went on a trip to Beijing. Flying was too expensive, at 1,050 yuan. The train was cheaper, at 500 yuan, so we went by train."],[null,[["火车"],["上","shang","on"],["人"],["很"],["多"],"。",["火车"],["开"],["了"],["五"],["个"],["小时"],"，",["我"],["女朋友"],["睡"],["了"],["一半"],["的"],["时间"],"，",["我"],["看"],["书"],"、",["看"],["外边"],"。",["坐"],["在"],["前边"],["的"],["先生"],["在"],["电脑"],["公司"],["工作"],"，",["他"],["说"],"：","“",["北京"],["很"],["大"],"，",["好玩儿"],["的"],["东西"],["也"],["很"],["多"],"！","”"],"The train was crowded. The trip took five hours. My girlfriend slept half of the way, while I read and looked out of the window. The man sitting in front works at a computer company. He said, \"Beijing is big, and there are lots of fun things to do!\""],[null,[["在"],["北京"],"，",["我们"],["去"],["了"],["长城"],"。",["长城"],["上","shang","on"],["有"],["中国"],["人"],"，",["也"],["有"],["外国"],["人"],"。",["天气"],["很"],["好"],"，",["能"],["看见"],["很"],["远"],["的"],["山"],"。",["第"],["二"],["天"],"，",["我们"],["去"],["了"],["一","yì"],["家"],["很"],["大"],["的"],["书店"],"，",["买"],["了"],["些"],["中文"],["书"],"。"],"In Beijing we went to the Great Wall. There were Chinese people on it, and foreigners too. The weather was good, and we could see mountains far away. The next day we went to a very big bookstore and bought some Chinese books."],[null,[["北京"],["的"],["菜"],["也"],["很"],["好吃"],"。",["回"],["家"],["的"],["时候"],"，",["我"],["问"],["女朋友"],"：","“",["你"],["喜欢"],["北京"],["吗"],"？","”",["她"],["说"],"：","“",["喜欢"],"！",["明年"],["我们"],["再"],["来"],"，",["好"],["吗"],"？","”"],"The food in Beijing is delicious too. On the way home I asked my girlfriend, \"Do you like Beijing?\" She said, \"I do! Let's come again next year, shall we?\""]],"q":[[[["他们"],["怎么"],["去"],["北京"],"？"],[[["坐"],["飞机"]],[["坐"],["火车"]],[["开车"]]],1],[[["他们"],["在"],["书店"],["买"],["了"],["什么"],"？"],[[["中文"],["书"]],[["电脑"]],[["水果"]]],0]],"g":{"十月":["shíyuè","October",1],"北京":["Běijīng","Beijing"],"前边":["qiánbian","in front (of)",1],"长城":["Chángchéng","the Great Wall"],"外国":["wàiguó","foreign; foreign country",1],"远":["yuǎn","far"],"山":["shān","mountain"]},"w":["一","一半","三","上","东西","个","中国","中文","也","书","书店","买","了","二","五","些","人","什么","他","他们","你","便宜","元","先生","公司","再","前","十","千","去","去年","号","吗","和","喜欢","回","国","在","坐","外","外边","多","大","天","天气","太","女朋友","她","好","好吃","好玩儿","家","小时","工作","开","开车","很","怎么","我","我们","时候","时间","明年","月","有","来","水果","火车","玩","电脑","百","的","看","看见","睡","第","能","菜","要","说","贵","边","问","零","飞机"]}];
+/* ==TEXTS-END== */
+/* ============ READING TEXTS ============
+   Short texts written from the HSK 3.0 word lists (TEXTS, above). Each token is
+   a punctuation string, or [word] / [word, pinyin] / [word, pinyin, english]
+   when the reading or sense here differs from the word's usual one. t.g holds
+   names and extra words explained in the text itself, t.w the listed words it
+   uses. A text opens once TX_OPEN of those are Solid in reading, and then
+   stays open. */
+const TX_OPEN=0.9;
+let txLv=1,txCur=null,txPlay=0,txLooked={};
+const txEsc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function txById(id){return TEXTS.find(t=>t.id===id)||null;}
+function txLevels(){return [...new Set(TEXTS.map(t=>t.lv))];}
+function txKnown(t){const R=rmap("reading");return t.w.filter(w=>R[w]==="s").length/t.w.length;}
+function txMissing(t){const R=rmap("reading");return t.w.filter(w=>R[w]!=="s");}
+function txOpen(t){
+  store.txopen=store.txopen||{};
+  if(store.txopen[t.id])return true;
+  if(txKnown(t)<TX_OPEN-1e-9)return false;
+  store.txopen[t.id]=Date.now();saveStore();
+  return true;
+}
+function txRead(t){return (store.txread||{})[t.id]||0;}
+/* the list's own data for a word, whichever HSK version is switched on */
+function txBase(w){
+  const h=H3IDX[w],o=V2IDX[w];
+  if(!h&&!o)return null;
+  return [((h&&h[3])||(o?o[1]:"")),((h&&h[4])||(o?o[2]:""))];
+}
+function txWord(t,tok){
+  const w=tok[0],g=t.g[w],b=txBase(w);
+  const py=tok[1]||(g?g[0]:"")||(b?b[0].split(" / ")[0]:"");
+  const en=tok[2]||(g?g[1]:"")||(wordEntry(w)||[])[2]||(b?b[1]:"");
+  return {w,py,en,extra:!!(g&&!g[2])};
+}
+function txPlain(toks){return toks.map(k=>typeof k==="string"?k:k[0]).join("");}
+function txLine(t,toks,plain){
+  const R=rmap("reading"),mode=SET.txPy;
+  return toks.map(k=>{
+    if(typeof k==="string")return `<span class="tx-p">${txEsc(k)}</span>`;
+    const x=txWord(t,k),show=mode===2||(mode===1&&R[x.w]!=="s"&&!(t.g[x.w]&&t.g[x.w][2]));
+    const inner=show?`<ruby>${txEsc(x.w)}<rt>${txEsc(x.py)}</rt></ruby>`:txEsc(x.w);
+    if(plain)return `<span>${inner}</span>`;
+    return `<span class="tx-w${x.extra?" ex":""}" role="button" tabindex="0" data-k="${txEsc(JSON.stringify(k))}">${inner}</span>`;
+  }).join("");
+}
+
+/* ---- home section and list ---- */
+function renderTextsHome(wrap,section){
+  if(homeMode!=="reading"||!TEXTS.length)return;
+  section("Reading texts");
+  txLevels().forEach(lv=>{
+    const T=TEXTS.filter(t=>t.lv===lv),op=T.filter(txOpen).length,rd=T.filter(txRead).length;
+    const b=document.createElement("button");
+    b.className="rowdeck"+(op?"":" fresh");b.dataset.txlv=lv;
+    b.innerHTML=`<div class="chop">读</div><div class="mid"><div class="nm">HSK ${lv} texts</div>
+      <div class="sub">${T.length} texts · ${op} open · ${rd} read</div>
+      <div class="minibar"><i style="width:${Math.round(100*rd/T.length)}%"></i></div></div>
+      <div class="rt"><span class="chev">›</span></div>`;
+    b.onclick=()=>openTexts(lv);
+    wrap.appendChild(b);
+  });
+}
+function openTexts(lv){txLv=lv;renderTexts();show("scr-texts");try{window.scrollTo(0,0);}catch(e){}}
+function renderTexts(){
+  $("#texts-title").textContent="HSK "+txLv+" texts";
+  const T=TEXTS.filter(t=>t.lv===txLv);
+  const body=$("#texts-body");
+  body.innerHTML=`<div class="set-note" style="margin:12px 3px 10px">A text opens when 90% of its words are Solid in reading, and then stays open.</div>`+
+    T.map(t=>{
+      const op=txOpen(t),rd=txRead(t),pct=Math.floor(100*txKnown(t)+1e-9);
+      return `<button class="tx-row${op?"":" locked"}" data-tx="${t.id}">
+        <span class="n">${t.id.split("-")[1]}</span>
+        <span class="mid"><span class="zh">${txEsc(txPlain(t.t))}</span><span class="en">${txEsc(t.en)} · ${t.k==="d"?"dialogue":"story"}</span></span>
+        <span class="st${rd?" done":""}">${rd?"✓ Read":op?"Open":pct+"% known"}</span></button>`;
+    }).join("");
+  body.querySelectorAll("[data-tx]").forEach(b=>b.onclick=()=>{
+    const t=txById(b.dataset.tx);
+    if(txOpen(t))openText(t.id);else txLocked(t);
+  });
+}
+async function txLocked(t){
+  const miss=txMissing(t),need=Math.ceil(TX_OPEN*t.w.length-1e-9)-(t.w.length-miss.length);
+  const go=await showDialog("Not open yet",
+    `You know ${Math.floor(100*txKnown(t)+1e-9)}% of the words in this text. ${need} more Solid in reading will open it.\n\nStill to learn: ${miss.slice(0,40).join("、")}${miss.length>40?"…":""}`,
+    [{label:`Study these ${miss.length} words`,value:1,kind:"safe"},{label:"Not now",value:0,kind:"plain",cancel:true}]);
+  if(!go)return;
+  const cards=miss.map(w=>{const b=txBase(w);return wordEntry(w)||(b?[w,b[0],b[1],0]:null);}).filter(Boolean);
+  navStack=[];sessFrom=null;
+  level=0;deckName="Words for "+txPlain(t.t);mode="reading";reviewing="v";
+  deck=shuffleOn?cards.sort(()=>Math.random()-0.5):cards;
+  idx=0;sess={s:0,t:0,n:0};given=[];snap=[];rep=[];repN={};repQ=[];repCount=0;
+  show("scr-card");renderCard();renderReturnBar();
+}
+
+/* ---- the reader ---- */
+function openText(id){
+  txCur=txById(id);txLooked={};
+  renderText();show("scr-text");
+  try{window.scrollTo(0,0);}catch(e){}
+}
+function renderText(){
+  const t=txCur;if(!t)return;
+  closeTxPop();
+  $("#text-title").textContent=t.en;
+  const pyBtn=(v,l)=>`<button data-py="${v}" class="${SET.txPy===v?"on":""}">${l}</button>`;
+  const paras=t.p.map(([sp,toks,en],i)=>`<div class="tx-para" data-i="${i}">
+      ${sp?`<div class="tx-sp">${txLine(t,[sp])}</div>`:""}
+      <div class="tx-zh" lang="zh-CN">${txLine(t,toks)}</div>
+      <div class="tx-tools"><button data-say="${i}" aria-label="Read this part aloud">🔊</button><button data-tr="${i}">English</button></div>
+      <div class="tx-en" hidden>${txEsc(en)}</div></div>`).join("");
+  const qs=t.q.map(([q,opts,a],i)=>`<div class="tx-q" data-q="${i}"><div class="tx-zh q" lang="zh-CN">${i+1}. ${txLine(t,q)}</div>
+      <div class="tx-opts">${opts.map((o,j)=>`<button data-o="${j}" lang="zh-CN">${txLine(t,o,true)}</button>`).join("")}</div></div>`).join("");
+  const rd=txRead(t),sib=TEXTS.filter(x=>x.lv===t.lv),nx=sib[sib.indexOf(t)+1];
+  const extras=Object.keys(t.g).some(w=>!t.g[w][2]);
+  $("#text-body").innerHTML=`
+    <div class="tx-bar"><span>Pinyin</span><div class="seg tx-seg">${pyBtn(0,"Off")}${pyBtn(1,"New words")}${pyBtn(2,"All")}</div></div>
+    <h3 class="tx-title" lang="zh-CN">${txLine(t,t.t)}</h3>
+    <button class="tx-all" id="tx-all">🔊 Read aloud</button>
+    ${paras}
+    <div class="set-note">Tap any word for its pinyin and meaning.${extras?" Underlined words are names or words from outside this level.":""}</div>
+    <div class="sec">Questions</div>${qs}
+    <button class="tx-done${rd?" on":""}" id="tx-done">${rd?"✓ Read "+new Date(rd).toLocaleDateString(undefined,{day:"numeric",month:"short"}):"Mark as read"}</button>
+    ${nx&&txOpen(nx)?`<button class="tx-next" id="tx-next">Next: ${txEsc(txPlain(nx.t))} ›</button>`:""}`;
+  const B=$("#text-body");
+  B.classList.toggle("py-on",SET.txPy===2);
+  B.querySelectorAll("[data-py]").forEach(b=>b.onclick=()=>{
+    const open=[...B.querySelectorAll(".tx-en")].map(e=>!e.hidden),y=window.scrollY||0;
+    SET.txPy=+b.dataset.py;saveSettings();txStop();renderText();
+    [...$("#text-body").querySelectorAll(".tx-en")].forEach((e,i)=>e.hidden=!open[i]);
+    try{window.scrollTo(0,y);}catch(e){}
+  });
+  B.querySelectorAll(".tx-w").forEach(e=>{
+    e.onclick=ev=>{ev.stopPropagation();openTxPop(e);};
+    e.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();openTxPop(e);}};
+  });
+  B.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{
+    const e=b.closest(".tx-para").querySelector(".tx-en");e.hidden=!e.hidden;b.classList.toggle("on",!e.hidden);
+  });
+  B.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>txSay([+b.dataset.say]));
+  $("#tx-all").onclick=()=>txPlay?txStop():txSay(t.p.map((_,i)=>i));
+  B.querySelectorAll(".tx-q").forEach(box=>{
+    const [,,a]=t.q[+box.dataset.q];
+    box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
+      const right=+b.dataset.o===a;
+      b.classList.add(right?"right":"wrong");
+      if(right)box.querySelectorAll("[data-o]").forEach(x=>x.disabled=true);else b.disabled=true;
+      try{logEvent({t:Date.now(),k:"txq",id:t.id,q:+box.dataset.q,a:+b.dataset.o,ok:right?1:0});}catch(e){}
+    });
+  });
+  $("#tx-done").onclick=()=>{
+    store.txread=store.txread||{};
+    if(store.txread[t.id])delete store.txread[t.id];
+    else{store.txread[t.id]=Date.now();try{logEvent({t:Date.now(),k:"text",id:t.id});}catch(e){}}
+    saveStore();
+    const r=txRead(t),d=$("#tx-done");d.classList.toggle("on",!!r);d.textContent=r?"✓ Read":"Mark as read";
+  };
+  if($("#tx-next"))$("#tx-next").onclick=()=>{txStop();openText(nx.id);};
+}
+
+/* ---- read aloud: a sentence at a time, since long speech gets cut off ---- */
+function txStop(){
+  txPlay=0;try{speechSynthesis.cancel();}catch(e){}
+  document.querySelectorAll(".tx-para.now").forEach(e=>e.classList.remove("now"));
+  const b=$("#tx-all");if(b)b.textContent="🔊 Read aloud";
+}
+function txSay(list){
+  txStop();
+  if(!zhVoices.length){refreshVoices();if(!zhVoices.length){
+    showDialog("No Chinese voice on this device","Read-aloud uses your device's own Chinese voice. Settings → Pronunciation explains how to install one.",[{label:"OK",value:1,kind:"safe"}]);return;}}
+  const run=txPlay=Date.now()+Math.random(),q=[];
+  list.forEach(i=>(txPlain(txCur.p[i][1]).match(/[^。！？]+[。！？]*[”）]*/g)||[]).forEach(s=>q.push([i,s])));
+  const b=$("#tx-all");if(b&&list.length>1)b.textContent="◼ Stop";
+  const next=()=>{
+    if(txPlay!==run)return;
+    const it=q.shift();if(!it){txStop();return;}
+    document.querySelectorAll(".tx-para").forEach(e=>e.classList.toggle("now",+e.dataset.i===it[0]));
+    try{
+      const u=new SpeechSynthesisUtterance(it[1]);u.lang="zh-CN";u.rate=0.8;
+      const v=pickedVoice();if(v)u.voice=v;
+      u.onend=next;u.onerror=()=>{if(txPlay===run)txStop();};
+      speechSynthesis.speak(u);
+    }catch(e){txStop();}
+  };
+  next();
+}
+
+/* ---- the word popup ---- */
+function closeTxPop(){const p=$("#tx-pop");if(p)p.remove();document.querySelectorAll(".tx-w.sel").forEach(e=>e.classList.remove("sel"));}
+function openTxPop(el){
+  const same=el.classList.contains("sel");
+  closeTxPop();if(same)return;
+  const x=txWord(txCur,JSON.parse(el.dataset.k)),w=x.w;
+  el.classList.add("sel");
+  if(!txLooked[w]){txLooked[w]=1;try{logEvent({t:Date.now(),k:"look",w,m:"r",id:txCur.id});}catch(e){}}
+  const p=document.createElement("div");p.id="tx-pop";p.className="tx-pop";p.setAttribute("role","dialog");p.setAttribute("aria-label",w);
+  document.body.appendChild(p);
+  let undo=null;
+  const draw=note=>{
+    const r=rmap("reading")[w],listed=!!wordEntry(w);
+    const lab=r==="s"?"✓ Solid in reading":r==="t"?"〜 Tentative in reading":r==="n"?"✗ Not learned in reading":listed?"Not studied yet in reading":"Not in your decks";
+    p.innerHTML=`<div class="h"><b lang="zh-CN">${txEsc(w)}</b><span class="py">${txEsc(x.py)}</span><button class="say" aria-label="Say it">🔊</button></div>
+      <div class="e">${txEsc(x.en)}</div><div class="r">${note||lab}</div>
+      <div class="b">${undo?`<button data-a="undo">Undo</button>`:listed&&(!r||r==="s")?`<button data-a="tent">Mark Tentative</button>`:""}<button data-a="add">Add to my list</button></div>`;
+    p.querySelector(".say").onclick=()=>{txStop();speak(w);};
+    p.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{
+      if(b.dataset.a==="tent"){undo=txTentative(w);draw("〜 Marked Tentative in reading");}
+      else if(b.dataset.a==="undo"){undo();undo=null;draw();}
+      else{
+        const id=await pickListFor("“"+w+"”"),L=id&&listById(id);
+        if(!L)return;
+        const had=L.words.indexOf(w)>=0;
+        if(!had){if(!wordEntry(w)){const b0=txBase(w);customWords()[w]=[w,b0?b0[0]:x.py,b0?b0[1]:x.en,0];}L.words.push(w);SET.lastList=id;saveSettings();saveStore();}
+        draw((had?"Already in ":"✓ Added to ")+txEsc(L.name));
+      }
+    });
+    place();
+  };
+  const place=()=>{
+    const a=el.getClientRects()[0]||el.getBoundingClientRect(),W=document.documentElement.clientWidth||390,H=window.innerHeight||800;
+    const pw=p.offsetWidth,ph=p.offsetHeight,sy=window.scrollY||0;
+    p.style.left=Math.max(10,Math.min(W-pw-10,a.left+a.width/2-pw/2))+"px";
+    const below=a.bottom+8+ph<H||a.top-ph-8<0;
+    p.style.top=(sy+(below?a.bottom+8:a.top-ph-8))+"px";
+  };
+  p.onclick=ev=>ev.stopPropagation();
+  draw();
+}
+document.addEventListener("click",ev=>{if($("#tx-pop")&&!ev.target.closest("#tx-pop,.tx-w,#modal-back"))closeTxPop();});
+/* Same bookkeeping as answering Tentative on the word's reading card. Returns an undo. */
+function txTentative(hz){
+  const md="reading",now=Date.now();
+  const M={R:rmap(md),ST:rstreak(md),LP:rlapse(md),RL:rlast(md),DM:rdemote(md),IV:rivl(md),FR:rfresh(md),G:grad(md),RC:rcount(md),PR:rprior(md)};
+  const keep={};for(const k in M){const v=M[k][hz];keep[k]=v&&typeof v==="object"?JSON.parse(JSON.stringify(v)):v;}
+  const rec=dailyRec(md),wasDone=(rec.done||[]).indexOf(hz)>=0;
+  const was=M.R[hz],last=M.RL[hz],gap=last?calDays(last,now):10,iv=was==="s"?ivlOf(hz,md):null;
+  if(was==="s"){
+    (M.DM[hz]=M.DM[hz]||[]).push(now);
+    M.LP[hz]=Math.round(((M.LP[hz]||0)+lapseCredit(Math.max(1,iv||1),gap))*100)/100;
+    M.IV[hz]=Math.max(1,Math.round((iv||1)/2*100)/100);
+    delete M.FR[hz];
+  }else M.PR[hz]=Math.round(Math.min(3,(M.PR[hz]||1)+missWeight("t")/6)*100)/100;
+  M.R[hz]="t";M.RL[hz]=now;M.ST[hz]=0;M.RC[hz]=(M.RC[hz]||0)+1;delete M.G[hz];
+  markReviewed(null,md,hz);saveStore();
+  try{logEvent({t:now,w:hz,m:"r",a:"t",p:was||"",g:last?Math.round((now-last)/864e5*100)/100:null,gd:last?gap:null,x:"v",d:"text "+txCur.id,hs:VER,iv,tz:new Date(now).getTimezoneOffset(),o:rmap("writing")[hz]||""});}catch(e){}
+  return ()=>{
+    for(const k in M){if(keep[k]===undefined)delete M[k][hz];else M[k][hz]=keep[k];}
+    if(!wasDone&&rec.done){const i=rec.done.indexOf(hz);if(i>=0)rec.done.splice(i,1);}
+    saveStore();
+    try{logEvent({t:Date.now(),k:"undo",w:hz,m:"r",of:now});}catch(e){}
+  };
+}
+$("#texts-back").onclick=()=>{renderHome();show("scr-home");};
+$("#text-back").onclick=()=>{txStop();closeTxPop();renderTexts();show("scr-texts");};
 
 /* ---------- Answer & advance ---------- */
 function answer(r){
