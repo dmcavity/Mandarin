@@ -24,7 +24,7 @@ A Mandarin flashcard app for reading and writing the words of HSK levels 1–4: 
   - how many times each word has been forgotten after being marked Solid.
 
   Tap any part of a chart to see how many words it holds and review them.
-- **Reading texts.** Short stories and dialogues written from the words of a level, in large type (HSK 3.0 level 1 so far: 10 texts that together use all 300 words). A text opens once 90% of its words are Solid in reading. Tap any word for its pinyin and meaning; show pinyin above no words, only new ones, or all; tap for an English translation or to hear it read aloud; and answer two questions at the end.
+- **Reading texts.** Short stories and dialogues written from the words of a level, in large type (HSK 3.0 levels 1–3 so far: 10 texts a level, which together use every word of that level). A text opens once 90% of its words are Solid in reading. Tap any word for its pinyin and meaning; show pinyin above no words, only new ones, or all; tap for an English translation or to hear it read aloud; and answer three or four questions at the end.
 - **Your own lists and words.** Make lists for a textbook chapter, a topic or anything else, and add words that aren't in HSK 1–4. Progress on a word is shared between your list and its HSK deck.
 - **Add words from other apps** (Android). Share a word from Google Translate, a browser or any other app to the app, or copy it and use the **Paste** button on the add-word screen. If only English text arrives, the app looks up the Chinese.
 - **Search** by English, pinyin or characters. Words that aren't in the app can be added to a list straight from the dictionary; if a word isn't there either, the app can translate it online or link to MDBG and Google Translate.
